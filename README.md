@@ -3,10 +3,11 @@
 [![CI](https://github.com/dilipna/regan-chess-research/actions/workflows/ci.yml/badge.svg)](https://github.com/dilipna/regan-chess-research/actions/workflows/ci.yml)
 **Live site:** [chessassistlens.vercel.app](https://chessassistlens.vercel.app) ·
 **Technical report:** [Markdown](docs/TECHNICAL_REPORT.md) / [PDF](docs/TECHNICAL_REPORT.pdf) ·
-**Paper draft (loglog vs softmax):** [Markdown](docs/paper/loglog_link.md) / [PDF](docs/paper/loglog_link.pdf) ·
+**Paper drafts:** [loglog vs softmax](docs/paper/loglog_link.md) ([PDF](docs/paper/loglog_link.pdf)) ·
+[AI-text detector](docs/paper/textdet.md) ([PDF](docs/paper/textdet.pdf)) ·
 **All numbers:** [`data/artifacts/`](data/artifacts) and [`results/latentlens/`](results/latentlens)
 
-An independent research project in two parts, built on Kenneth W. Regan's published work on statistical
+An independent research project in three parts, built on Kenneth W. Regan's published work on statistical
 cheating detection in chess:
 
 1. **MoveLens: detecting engine assistance.** On 2,230 real Lichess games (held out by *player*, not just by
@@ -14,12 +15,17 @@ cheating detection in chess:
    of Regan-style statistics, a human-behaviour model (Maia-3) and a general LLM (Qwen3-8B)?
 2. **LatentLens: inside the LLM.** How much famous text do Qwen3 base models reproduce verbatim from 0.6B to 8B
    parameters, against never-published controls, and at what depth does the answer become readable?
+3. **Best next word, best next move.** Regan asks whether his chess model can give "a simple frequentist
+   alternative to neural methods of ChatGPT cheat detection". We build that test, show that Fast-DetectGPT is a
+   special case of it, and measure whether its 1% threshold really flags 1% of human texts.
 
 Everything runs on a laptop with a 4 GB GPU, including the 16 GB Qwen3-8B model (see *Engineering*).
 
 ![Headline results](docs/figures/heldout_headline.png)
 
 ![Memorization scaling](docs/figures/memorization_scaling.png)
+
+![Frequentist AI-text detector](docs/figures/textdet_q06.png)
 
 ## Key findings
 
@@ -32,6 +38,7 @@ Everything runs on a laptop with a 4 GB GPU, including the 16 GB Qwen3-8B model 
 | 4 | **The LLM's likelihood points the wrong way for detection.** Qwen3-8B follows the engine lines in its prompt, so engine-substituted moves look *less* surprising to it than human ones and its pre-registered surprise score is below chance. | Task-2 ROC-AUC: Qwen 0.325 [0.294, 0.348], Regan-style z 0.770, Maia 0.708 *(interim)* |
 | 5 | **Verbatim recall is not monotonic in model size.** Top-1 recall of famous openings rises from 70.8% (0.6B) to 86.9% (1.7B) and 94.8% (4B), then *falls* to 59.8% at 8B. Never-published text in the same style stays between 38.7% and 44.7% for every size, so the famous-minus-new gap is +0.32, +0.45, +0.50, +0.21. | 8 public-domain sources × 3 tiers (famous / mid-book / new), 4 sizes, bootstrap over sources ([summary](results/latentlens/memorization/summary.json)). The 8B drop survives an independent implementation (0.007–0.064 nats/token apart), a float32 and batch-size-1 spot check, and SHA-256 verification of the weights against the Hub |
 | 6 | **Regan's loglog-linear link vs softmax: equal fit, better best-move calibration.** At equal parameter counts, the two links predict held-out human moves equally well, but the loglog link reproduces how often players find the best move, one of the two statistics Regan's tests use, while over-predicting large blunders. Softmax reproduces the other statistic, average error, better. | Held-out ΔNLL +0.006 [-0.003, +0.014]; best-move observed ÷ predicted 0.99 vs 0.93 for softmax ([experiment](experiments/30_loglog_vs_softmax.py)) |
+| 7 | **Regan's model gives a frequentist AI-text detector whose 1% threshold survives a change of population.** Fast-DetectGPT is the special case in which the scoring model stands in for human writers; for a base model that is right (fitted s = 1.02, c = 1.01). For an instruction-tuned scorer it is not (s = 1.25): recalibrated Fast-DetectGPT then flagged up to 28.9% of human texts in a held-out domain or at 64 tokens, while Regan's fitted per-token human model stayed at or below 1.2%. His engine-match statistic does not transfer: the pre-specified combined test detects fewer machine texts than Fast-DetectGPT. | RAID, 1,600 human + 2,648 machine test texts; base scorer at 1% false positives: Regan z 39.8%, Fast-DetectGPT 51.3%, Binoculars 55.1%; [paper draft](docs/paper/textdet.md) |
 
 > Rows marked *interim* use the 32 of 321 held-out test games (1,274 of 12,863 positions) scored so far by the laptop-GPU run, a random subset of whole games since Lichess ids are random. Maia and the engine rule are evaluated on the same positions. `experiments/27` and `scripts/report/build_report.py` regenerate these rows when the run completes.
 <!-- findings:end -->
@@ -104,9 +111,16 @@ python experiments/29_all_move_values.py --split train --games 120 --workers 10
 python experiments/29_all_move_values.py --split test --workers 10
 python experiments/30_loglog_vs_softmax.py && python experiments/31_figures_loglog.py
 
-# report, paper draft and README key findings, regenerated from the artifacts (PDF needs markdown-it-py and Chrome/Edge)
+# frequentist AI-text detector (RAID texts; per-token statistics on the GPU; fits, detectors, bootstrap; figure)
+python experiments/32_textdet_data.py
+.venv-latent/Scripts/python experiments/33_textdet_score.py --tag q06      # also --tag q06i (instruct scorer)
+python experiments/34_textdet_eval.py --tag q06 && python experiments/35_figures_textdet.py --tag q06
+.venv-latent/Scripts/python scripts/textdet/detect.py "any text"          # score one text: z, p-value, verdict
+
+# report, paper drafts and README key findings, regenerated from the artifacts (PDF needs markdown-it-py and Chrome/Edge)
 .venv-latent/Scripts/python scripts/report/build_report.py --pdf
 .venv-latent/Scripts/python scripts/report/build_paper.py --pdf
+.venv-latent/Scripts/python scripts/report/build_paper_textdet.py --pdf
 
 pytest tests                       # Python tests (model-dependent tests skip without cached checkpoints)
 cd apps/web && npm ci && npm test && npm run build

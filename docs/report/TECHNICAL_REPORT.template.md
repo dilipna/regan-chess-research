@@ -300,7 +300,33 @@ better, and neither link is calibrated everywhere: the loglog link gets the best
 wrong, softmax the reverse. Regan's full model adds a depth term *h*,
 which needs values at several search depths and is not modelled here; it may account for the remaining difference.
 
-## 9 Limitations
+## 9 Best next word, best next move: a frequentist AI-text detector
+
+Regan's CSE 702 seminar asks whether his model "can be extended to offer a simple frequentist alternative to neural
+methods of ChatGPT (etc.) cheat detection, noting how the 'best next word' architecture relates to 'best next move'".
+We built that test ([paper draft](paper/textdet.md)). Tokens play moves, a scoring language model's log-probability
+gaps play value losses, and Regan's (s, c) link fitted on human text plays the model of a human player; a document's
+top-1 match rate (MM) and average gap (ASD) become z-scores against it. Fast-DetectGPT's analytic criterion is
+exactly the ASD z-score with s = c = 1, i.e. with the scoring model standing in for human writers (unit-tested).
+Data: RAID, attack-free, four domains (abstracts, books, news, poetry), eleven generators; {{td_n_calib_human}} human
+calibration texts, {{td_n_test_human}} human and {{td_n_test_machine}} paired machine test texts. Scoring model:
+Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B).
+
+- **The fitted human model is the scoring model:** s = {{td_s}}, c = {{td_c}}; on held-out human tokens it improves on
+  s = c = 1 by only {{td_sm2_unt}} nats. This is why single-model Fast-DetectGPT's z is standard normal on human text.
+- **Nominal thresholds:** one-model Fast-DetectGPT and Regan's standardised z flag about 1% of held-out human texts
+  at z > 2.326; the two-model Fast-DetectGPT, whose null is the instruction-tuned model, flags {{td_fdgx_fpr1}}.
+- **Domain shift and length:** the z-tests stayed at or below {{td_lodo_z_max}} in every domain left out of
+  calibration and at most {{td_len_z_max}} on texts cut to 64–256 tokens; thresholds of raw-score detectors flagged
+  {{td_lodo_abs}} of held-out abstracts, and Binoculars' full-length threshold flagged {{td_len64_bino}} of 64-token
+  texts.
+- **Power:** at 1% false positives the pre-specified combined Regan z detects {{td_tpr_primary}} of machine texts,
+  Fast-DetectGPT {{td_tpr_fdg}}, Binoculars {{td_tpr_bino}}. Regan's engine-match statistic costs power in text
+  (average-gap z alone: {{td_tpr_asd}}, post hoc).
+- **Link:** the loglog-linear link fits human word choice {{td_ll2_sm2}} nats per token worse than the softmax.
+{{td_instruct_report}}
+
+## 10 Limitations
 
 - R is a reconstruction of Regan's method from public sources and was not compared with his analyzer.
 - Positives are synthetic substitutions evaluated in the original positions, not real cheating, and the clean games
@@ -312,9 +338,11 @@ which needs values at several search depths and is not modelled here; it may acc
   document).
 - The loglog-linear test omits Regan's depth term *h* and uses one search depth (12) and online games, not the
   in-person classical games his model is trained on.
-- No score in this project is evidence that any real player cheated.
+- The text detector uses one small scoring model (Qwen3-0.6B), four of RAID's eight domains, RAID's 2023
+  generators and no adversarial attacks or paraphrasing.
+- No score in this project is evidence that any real player cheated, or that any real text was machine-written.
 
-## 10 Reproducibility
+## 11 Reproducibility
 
 Every number above is generated: this report is rendered from a template by
 [`scripts/report/build_report.py`](../scripts/report/build_report.py), which reads only the JSON/CSV artifacts and
