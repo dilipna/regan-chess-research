@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib.util
 import json
 import re
 import shutil
@@ -331,6 +332,12 @@ def values() -> dict[str, str]:
     broken = [k for k, ok in claims.items() if not ok]
     if broken:
         raise SystemExit(f"report prose on the loglog test is no longer supported by the data: {broken}")
+
+    # frequentist AI-text detector: same values (and claim checks) as the paper draft
+    sp = importlib.util.spec_from_file_location("build_paper_textdet", Path(__file__).with_name("build_paper_textdet.py"))
+    bpt = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(bpt)
+    V.update(bpt.values())
 
     V["date"] = time.strftime("%Y-%m-%d")
     return V

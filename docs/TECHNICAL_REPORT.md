@@ -2,7 +2,7 @@
 
 # Human or machine? Engine-assistance detection in chess with statistics, human-behaviour models and an LLM, and what the LLM remembers
 
-**Dilip Nallamasa** · Technical report · 2026-12-24 ·
+**Dilip Nallamasa** · Technical report · 2026-12-25 ·
 Code, data and every number: [github.com/dilipna/regan-chess-research](https://github.com/dilipna/regan-chess-research) ·
 Interactive site: [chessassistlens.vercel.app](https://chessassistlens.vercel.app)
 
@@ -303,7 +303,33 @@ better, and neither link is calibrated everywhere: the loglog link gets the best
 wrong, softmax the reverse. Regan's full model adds a depth term *h*,
 which needs values at several search depths and is not modelled here; it may account for the remaining difference.
 
-## 9 Limitations
+## 9 Best next word, best next move: a frequentist AI-text detector
+
+Regan's CSE 702 seminar asks whether his model "can be extended to offer a simple frequentist alternative to neural
+methods of ChatGPT (etc.) cheat detection, noting how the 'best next word' architecture relates to 'best next move'".
+We built that test ([paper draft](paper/textdet.md)). Tokens play moves, a scoring language model's log-probability
+gaps play value losses, and Regan's (s, c) link fitted on human text plays the model of a human player; a document's
+top-1 match rate (MM) and average gap (ASD) become z-scores against it. Fast-DetectGPT's analytic criterion is
+exactly the ASD z-score with s = c = 1, i.e. with the scoring model standing in for human writers (unit-tested).
+Data: RAID, attack-free, four domains (abstracts, books, news, poetry), eleven generators; 1,600 human
+calibration texts, 1,600 human and 2,648 paired machine test texts. Scoring model:
+Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B).
+
+- **The fitted human model is the scoring model:** s = 1.02, c = 1.01; on held-out human tokens it improves on
+  s = c = 1 by only 0.00008 nats. This is why single-model Fast-DetectGPT's z is standard normal on human text.
+- **Nominal thresholds:** one-model Fast-DetectGPT and Regan's standardised z flag about 1% of held-out human texts
+  at z > 2.326; the two-model Fast-DetectGPT, whose null is the instruction-tuned model, flags 12.6%.
+- **Domain shift and length:** the z-tests stayed at or below 1.0% in every domain left out of
+  calibration and at most 1.2% on texts cut to 64–256 tokens; thresholds of raw-score detectors flagged
+  4.0% (GLTR) to 10.8% (LRR) of held-out abstracts, and Binoculars' full-length threshold flagged 11.6% of 64-token
+  texts.
+- **Power:** at 1% false positives the pre-specified combined Regan z detects 39.8% of machine texts,
+  Fast-DetectGPT 51.3%, Binoculars 55.1%. Regan's engine-match statistic costs power in text
+  (average-gap z alone: 48.6%, post hoc).
+- **Link:** the loglog-linear link fits human word choice 0.097 nats per token worse than the softmax.
+- **When the scorer is not a model of people** (post hoc): with the instruction-tuned Qwen3-0.6B as the only scorer, Regan's fit gives s = 1.25, and Fast-DetectGPT's raw z on human text is centred at -7.1. Recalibrated on human texts it holds 1% in-domain but flags up to 28.9% of human texts in a held-out domain or at 64 tokens; Regan's fitted, standardised z stays at or below 1.2% everywhere.
+
+## 10 Limitations
 
 - R is a reconstruction of Regan's method from public sources and was not compared with his analyzer.
 - Positives are synthetic substitutions evaluated in the original positions, not real cheating, and the clean games
@@ -315,9 +341,11 @@ which needs values at several search depths and is not modelled here; it may acc
   document).
 - The loglog-linear test omits Regan's depth term *h* and uses one search depth (12) and online games, not the
   in-person classical games his model is trained on.
-- No score in this project is evidence that any real player cheated.
+- The text detector uses one small scoring model (Qwen3-0.6B), four of RAID's eight domains, RAID's 2023
+  generators and no adversarial attacks or paraphrasing.
+- No score in this project is evidence that any real player cheated, or that any real text was machine-written.
 
-## 10 Reproducibility
+## 11 Reproducibility
 
 Every number above is generated: this report is rendered from a template by
 [`scripts/report/build_report.py`](../scripts/report/build_report.py), which reads only the JSON/CSV artifacts and
