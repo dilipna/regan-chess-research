@@ -7,7 +7,7 @@
 *Draft of 2026-12-24 for review by Prof. Kenneth W. Regan. Authorship, affiliation and acknowledgments are to be agreed
 with him before any submission.*
 
-> **Interim results.** 106 of 321 test games have been valued so far; every number below is regenerated when the valuation run completes.
+
 
 ## Abstract
 
@@ -18,10 +18,10 @@ that the softmax "does not work for chess". We test the two links head to head o
 Lichess rapid and classical games. Stockfish values every legal move; both links are fitted per Elo band at equal
 parameter counts; and differences are measured with a paired bootstrap over games. With two parameters each, the
 links predict held-out moves equally well: the difference in mean negative log-likelihood (loglog minus softmax) is
-+0.013 nats, 95% CI [-0.003, +0.027], and the interval includes zero in each of the four Elo bands. With one parameter each,
++0.006 nats, 95% CI [-0.003, +0.014]. Per Elo band, the interval includes zero in three of the four bands; in the 1000–1399 band softmax fits better (+0.019 [+0.004, +0.035]). With one parameter each,
 softmax is clearly better, so Regan's exponent *c* is what makes the loglog link competitive. The links differ in
 calibration instead. The loglog link reproduces the per-band best-move match rate more closely (mean absolute error
-0.013 against 0.032), while softmax better reproduces the average scaled error and the
+0.014 against 0.026), while softmax better reproduces the average scaled error and the
 frequency of large blunders. We also note that the loglog link, unlike softmax, violates independence from irrelevant
 alternatives. The data support a narrower claim than "softmax does not work": the choice of link matters for the
 aggregate statistics a fair-play test compares, not for move-level likelihood.
@@ -98,9 +98,9 @@ the position within ±3 pawns. Only unmodified human decisions are used.
 with one thread, a 64 MB hash and a fresh hash for each position, so the values do not depend on scheduling. Values
 are clipped to ±10 pawns.
 
-**Samples.** Fitting uses a seeded random sample of training games: 2,029 positions from
-48 games. Evaluation uses whole test games in Lichess-id order, which is random:
-4,220 positions from 106 of 321 test games so far. Decisions are grouped
+**Samples.** Fitting uses a seeded random sample of training games: 4,980 positions from
+120 games. Evaluation uses whole test games in Lichess-id order, which is random:
+12,863 positions from 321 of 321 test games so far. Decisions are grouped
 into four bands by the mover's rating.
 
 ## 5 Fitting and evaluation
@@ -129,22 +129,23 @@ parameters and prefers the true link. So the comparison can tell the links apart
 
 ## 6 Results
 
-**Table 1.** Held-out mean NLL relative to softmax (*s*, *c*) on scaled values, whose NLL is 2.169 nats
-(loglog-linear (*s*, *c*): 2.182; uniform: 3.323; Maia-3: 1.278). Negative means the
+**Table 1.** Held-out mean NLL relative to softmax (*s*, *c*) on scaled values, whose NLL is 2.138 nats
+(loglog-linear (*s*, *c*): 2.143; uniform: 3.303; Maia-3: 1.280). Negative means the
 model fits better than softmax (*s*, *c*).
 
 | Model | ΔNLL [95% CI] |
 |---|---|
-| Loglog-linear (*s*, *c*) | +0.013 [-0.003, +0.027] |
-| Loglog-linear (*s*, *c*) vs softmax (*s*, *c*), raw values | +0.005 [-0.010, +0.019] |
-| Softmax (*s*) | +0.035 [+0.024, +0.048] |
-| Loglog-linear (*s*) | +0.115 [+0.086, +0.145] |
-| Softmax (*s*, *c*) on raw instead of scaled values | +0.003 [-0.009, +0.014] |
-| Loglog-linear (*s*, *c*), Regan's moment fit | +0.051 [+0.029, +0.074] |
-| Maia-3 79M (sees the board, not engine values) | -0.89 |
+| Loglog-linear (*s*, *c*) | +0.006 [-0.003, +0.014] |
+| Loglog-linear (*s*, *c*) vs softmax (*s*, *c*), raw values | -0.001 [-0.008, +0.008] |
+| Softmax (*s*) | +0.031 [+0.024, +0.038] |
+| Loglog-linear (*s*) | +0.094 [+0.080, +0.109] |
+| Softmax (*s*, *c*) on raw instead of scaled values | -0.001 [-0.007, +0.006] |
+| Loglog-linear (*s*, *c*), Regan's moment fit | +0.026 [+0.015, +0.037] |
+| Maia-3 79M (sees the board, not engine values) | -0.86 |
 
-**Fit.** With two parameters each, the links fit equally well, on scaled and on raw values. Scaling the values makes
-no measurable difference. With one parameter each, softmax is clearly better than the loglog link, and adding *c*
+**Fit.** With two parameters each, the links fit equally well, on scaled and on raw values. Regan's value scaling
+makes no difference to softmax (-0.001 [-0.007, +0.006]), while the loglog link fits slightly better without
+it (-0.007 [-0.012, -0.002]). With one parameter each, softmax is clearly better than the loglog link, and adding *c*
 helps both. The board-aware Maia-3 is far better than either value-only link, as expected.
 
 **Table 2.** Per-band fits (two-parameter links, scaled values). ΔNLL is loglog minus softmax with a paired bootstrap
@@ -152,27 +153,28 @@ over the test games in each band. The last two columns compare actual held-out s
 
 | Elo band | Positions (games) | Softmax *s*, *c* | Loglog *s*, *c* | ΔNLL loglog − softmax [95% CI] | Best-move rate: actual / softmax / loglog | ASD: actual / softmax / loglog |
 |---|---|---|---|---|---|---|
-| 1000–1399 | 665 (23) | 0.166, 0.59 | 0.554, 0.39 | +0.032 [-0.002, +0.064] | 0.352 / 0.371 / 0.338 | 0.349 / 0.355 / 0.428 |
-| 1400–1799 | 792 (28) | 0.180, 0.68 | 0.471, 0.47 | +0.016 [-0.013, +0.049] | 0.347 / 0.392 / 0.361 | 0.310 / 0.285 / 0.337 |
-| 1800–2199 | 1,615 (45) | 0.152, 0.67 | 0.319, 0.40 | -0.000 [-0.023, +0.020] | 0.386 / 0.419 / 0.403 | 0.262 / 0.236 / 0.298 |
-| 2200–2699 | 1,148 (28) | 0.112, 0.68 | 0.231, 0.50 | +0.018 [-0.016, +0.050] | 0.466 / 0.498 / 0.476 | 0.161 / 0.133 / 0.158 |
+| 1000–1399 | 2,397 (73) | 0.201, 0.64 | 0.587, 0.40 | +0.019 [+0.004, +0.035] | 0.366 / 0.376 / 0.347 | 0.343 / 0.350 / 0.429 |
+| 1400–1799 | 2,942 (87) | 0.177, 0.65 | 0.476, 0.43 | +0.011 [-0.006, +0.029] | 0.376 / 0.398 / 0.370 | 0.296 / 0.301 / 0.359 |
+| 1800–2199 | 4,435 (130) | 0.111, 0.60 | 0.256, 0.38 | +0.001 [-0.014, +0.015] | 0.409 / 0.469 / 0.437 | 0.243 / 0.213 / 0.275 |
+| 2200–2699 | 3,089 (82) | 0.117, 0.66 | 0.233, 0.42 | -0.004 [-0.022, +0.015] | 0.447 / 0.461 / 0.445 | 0.173 / 0.172 / 0.213 |
 
-The likelihood difference is small in every band and its interval includes zero in all
-four bands. Both links fit a sensitivity *s* that falls with rating, so stronger players' choices are more
-concentrated on the best move. Softmax over-projects the best-move rate in every band, while the loglog link comes
-closer. For ASD the order reverses.
+The likelihood difference is small in every band (at most 0.019 nats). Per band, the interval includes zero in three of the four bands; in the 1000–1399 band softmax fits better (+0.019 [+0.004, +0.035]).
+The actual best-move rate rises with rating, from 0.366 in the lowest band to 0.447 in the highest. The
+fitted *s* and *c* trade off against each other, so they are better compared through these projections than one at a
+time. Softmax over-projects the best-move rate in every band, and the loglog link's projection is closer
+in three of the four bands. For ASD it is the other way round: softmax is closer in all four bands.
 
 **Table 3.** Observed and predicted numbers of held-out choices by value lost (two-parameter links, scaled values).
 
 | Value lost (pawns) | Observed | Softmax predicted | Loglog predicted | Obs ÷ pred, softmax | Obs ÷ pred, loglog |
 |---|---|---|---|---|---|
-| 0 (best) | 1,668 | 1,804.5 | 1,707.5 | 0.92 | 0.98 |
-| 0–0.1 | 484 | 454.6 | 473.4 | 1.06 | 1.02 |
-| 0.1–0.25 | 481 | 437.6 | 434.5 | 1.10 | 1.11 |
-| 0.25–0.5 | 430 | 448.1 | 429.6 | 0.96 | 1.00 |
-| 0.5–1 | 451 | 427.3 | 416.8 | 1.06 | 1.08 |
-| 1–2 | 382 | 318.0 | 325.3 | 1.20 | 1.17 |
-| > 2 | 324 | 329.8 | 432.9 | 0.98 | 0.75 |
+| 0 (best) | 5,180 | 5,572.7 | 5,230.3 | 0.93 | 0.99 |
+| 0–0.1 | 1,424 | 1,278.0 | 1,322.3 | 1.11 | 1.08 |
+| 0.1–0.25 | 1,321 | 1,231.7 | 1,222.1 | 1.07 | 1.08 |
+| 0.25–0.5 | 1,339 | 1,313.3 | 1,267.6 | 1.02 | 1.06 |
+| 0.5–1 | 1,349 | 1,319.8 | 1,289.6 | 1.02 | 1.05 |
+| 1–2 | 1,253 | 1,024.0 | 1,058.1 | 1.22 | 1.18 |
+| > 2 | 997 | 1,123.5 | 1,473.1 | 0.89 | 0.68 |
 
 ![Fit and calibration of the two links](../figures/loglog_vs_softmax.png)
 
@@ -181,14 +183,14 @@ choices in each value-loss bin (1 = calibrated).*
 
 **Calibration.** Neither link is calibrated everywhere.
 
-- The loglog link gets the best-move share right (observed ÷ predicted 0.98, against 0.92 for
+- The loglog link gets the best-move share right (observed ÷ predicted 0.99, against 0.93 for
   softmax).
-- It over-predicts losses of more than 2 pawns (0.75, against 0.98).
-- Across all seven bins softmax is the closer of the two (Pearson X² 31.6 against 46.2). This is
+- It over-predicts losses of more than 2 pawns (0.68, against 0.89).
+- Across all seven bins softmax is the closer of the two (Pearson X² 117.4 against 212.8). This is
   descriptive, not a test, because choices within a game are dependent.
 
-**Fitting method.** For the loglog link, the moment fit costs +0.038 [+0.024, +0.054] nats relative to its own
-maximum-likelihood fit. For softmax it costs almost nothing (+0.001 [-0.001, +0.003]).
+**Fitting method.** For the loglog link, the moment fit costs +0.020 [+0.014, +0.027] nats relative to its own
+maximum-likelihood fit. For softmax it costs almost nothing (0.000 [-0.001, +0.001]).
 
 ## 7 Discussion
 
@@ -205,8 +207,8 @@ satisfies one of Regan's two conditions, and matching both costs it almost no li
 structure, and its two criteria pull apart (Table 1).
 
 **How much the projection matters.** As an illustration only, take a 200-move sample at the average actual best-move
-rate (0.39) and treat moves as independent. The standard error of the match rate is then 0.034, so softmax's
-mean projection error of 0.032 would move a z-score by about 0.9, against 0.4 for the
+rate (0.40) and treat moves as independent. The standard error of the match rate is then 0.035, so softmax's
+mean projection error of 0.026 would move a z-score by about 0.8, against 0.4 for the
 loglog link. Regan's tests correct for dependence between moves, which changes these numbers but not the point:
 a test is only as accurate as the projection it starts from.
 
@@ -216,8 +218,8 @@ at greater depth. Our result is therefore about the link function alone.
 
 ## 8 Limitations
 
-- **Interim and small.** The test set so far is 4,220 positions from 106 of 321 games. The training sample is 2,029 positions; parameters are fitted
-  per band, not per player.
+- **Sample size.** Fitting uses 4,980 positions from 120 games and
+  evaluation 12,863 positions from 321 games. Parameters are fitted per band, not per player.
 - **One engine depth.** Values come from Stockfish 19 at depth 12, a single depth, so the *h* term cannot be fitted.
 - **Online games.** Lichess rapid and classical games may differ from over-the-board classical games in time use and
   care.
