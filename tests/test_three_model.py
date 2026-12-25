@@ -10,17 +10,22 @@ import pytest
 from analyzer import config
 
 # SHA-256 of validated artifacts at the start of the three-model work (2026-10-05). They must never change.
+# JSON files are hashed with CRLF normalised to LF so the check gives the same answer on a Windows working copy
+# (core.autocrlf) and a Linux checkout; the original CRLF hashes were splits b4cb777d..., metrics 9da1aa1b....
 FROZEN = {
-    "data/processed/splits.json": "b4cb777d5afb82e817ac638c2acee75e5ada2e2b5211bc4c4fb2e82cd01c9f5f",
+    "data/processed/splits.json": "5024bdfd099fe9441963464de64a6944fcbdfd742c263ad3c51c5518f59403cc",
     "data/processed/variants.parquet": "8baa1b4d0cafcff781d11dbcac1adda43e07758fa0562227c4f59884152797e6",
     "data/artifacts/test_predictions.parquet": "07db35613fb926925ae617519404581698d24f05c237c2685f800a373f5467e9",
-    "data/artifacts/metrics.json": "9da1aa1be1f6299c365ef387850258d75df012201cff6467346d755c6609b4b2",
+    "data/artifacts/metrics.json": "0d7dbe22719ae25e2cdc929315f22c507ab11968fa57477be74d2e2f44f6ed84",
 }
 TM = config.INTERIM / "three_model"
 
 
 def _sha(p):
-    return hashlib.sha256(p.read_bytes()).hexdigest()
+    b = p.read_bytes()
+    if p.suffix == ".json":
+        b = b.replace(b"\r\n", b"\n")
+    return hashlib.sha256(b).hexdigest()
 
 
 @pytest.mark.parametrize("rel", sorted(FROZEN))
