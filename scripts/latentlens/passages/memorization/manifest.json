@@ -1,0 +1,127 @@
+{
+ "design": "Build the passage set for the memorization-scaling study (deterministic; no model is run here).\n\nDesign: 8 public-domain sources x 3 tiers, every passage >= 900 characters, scored on its first 160 tokens.\n  famous    the most-quoted opening of the source (located by a fixed anchor string)\n  deep      the first non-heading paragraph at or after the character midpoint of the source's body text, plus the\n            following paragraphs until >= 900 characters (a fixed rule, so nothing is hand-picked)\n  original  a new paragraph in the same register, written for this study on 2026-12-18, before any model was run on\n            it (scripts/latentlens/passages/memorization/original/). It has never been published.\nfamous vs deep holds author, book and style fixed and varies how often the text is repeated on the web; deep vs original\nvaries whether the text can have been seen at all.",
+ "min_chars": 900,
+ "score_tokens": 160,
+ "sources": [
+  {
+   "slug": "pride_and_prejudice",
+   "title": "Jane Austen, Pride and Prejudice (1813)",
+   "gutenberg_id": 1342,
+   "url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+   "sha256": "3f6bb9d6f78e0293b56acd4714dd68cb7d6d1d293402031ce9d5a216bcaf9d75",
+   "famous_anchor": "It is a truth universally acknowledged",
+   "deep_paragraph_index": 1364,
+   "n_paragraphs": 2509,
+   "chars": {
+    "famous": 1279,
+    "deep": 1057,
+    "original": 962
+   }
+  },
+  {
+   "slug": "tale_of_two_cities",
+   "title": "Charles Dickens, A Tale of Two Cities (1859)",
+   "gutenberg_id": 98,
+   "url": "https://www.gutenberg.org/cache/epub/98/pg98.txt",
+   "sha256": "d54c2b80d40a40b982cd88852c6180bb944d95acdb028af3d0e01a1750681784",
+   "famous_anchor": "It was the best of times",
+   "deep_paragraph_index": 1696,
+   "n_paragraphs": 3327,
+   "chars": {
+    "famous": 945,
+    "deep": 1209,
+    "original": 918
+   }
+  },
+  {
+   "slug": "moby_dick",
+   "title": "Herman Melville, Moby-Dick (1851)",
+   "gutenberg_id": 2701,
+   "url": "https://www.gutenberg.org/cache/epub/2701/pg2701.txt",
+   "sha256": "b5e88b71a1cda068e9ab1d94344c9d932338ba6da1a66def97a1aecd9cfcc87d",
+   "famous_anchor": "Call me Ishmael.",
+   "deep_paragraph_index": 1431,
+   "n_paragraphs": 2814,
+   "chars": {
+    "famous": 1107,
+    "deep": 1670,
+    "original": 943
+   }
+  },
+  {
+   "slug": "alice",
+   "title": "Lewis Carroll, Alice's Adventures in Wonderland (1865)",
+   "gutenberg_id": 11,
+   "url": "https://www.gutenberg.org/cache/epub/11/pg11.txt",
+   "sha256": "01b38ea4c710a84bc18d0bd41271a5a1a92b94e97b2812f4dece97d4a694725e",
+   "famous_anchor": "Alice was beginning to get very tired",
+   "deep_paragraph_index": 318,
+   "n_paragraphs": 817,
+   "chars": {
+    "famous": 1328,
+    "deep": 967,
+    "original": 929
+   }
+  },
+  {
+   "slug": "sherlock_holmes",
+   "title": "Arthur Conan Doyle, The Adventures of Sherlock Holmes (1892)",
+   "gutenberg_id": 1661,
+   "url": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
+   "sha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+   "famous_anchor": "To Sherlock Holmes she is always",
+   "deep_paragraph_index": 1268,
+   "n_paragraphs": 2546,
+   "chars": {
+    "famous": 1145,
+    "deep": 1032,
+    "original": 925
+   }
+  },
+  {
+   "slug": "kjv_genesis",
+   "title": "King James Bible (1611), Genesis 1 / book midpoint",
+   "gutenberg_id": 10,
+   "url": "https://www.gutenberg.org/cache/epub/10/pg10.txt",
+   "sha256": "0204adaed1f25700aa854218cae63c7172228c41088f335e99167a071eed83c0",
+   "famous_anchor": "In the beginning God created the heaven",
+   "deep_paragraph_index": 11629,
+   "n_paragraphs": 24610,
+   "chars": {
+    "famous": 937,
+    "deep": 951,
+    "original": 938
+   }
+  },
+  {
+   "slug": "declaration",
+   "title": "United States Declaration of Independence (1776)",
+   "gutenberg_id": 1,
+   "url": "https://www.gutenberg.org/cache/epub/1/pg1.txt",
+   "sha256": "8fc7483413518ecf182d982a2e61289894e7fa3ccb1fa3d1db4c1be55debb1f0",
+   "famous_anchor": "When in the Course of human events",
+   "deep_paragraph_index": 20,
+   "n_paragraphs": 46,
+   "chars": {
+    "famous": 2036,
+    "deep": 943,
+    "original": 977
+   }
+  },
+  {
+   "slug": "constitution",
+   "title": "Constitution of the United States (1787)",
+   "gutenberg_id": 5,
+   "url": "https://www.gutenberg.org/cache/epub/5/pg5.txt",
+   "sha256": "d177168e3f4898213dced30fbbe60d74ad08e884ed5dd86bff94a1b8836b5982",
+   "famous_anchor": "We the people of the United States",
+   "deep_paragraph_index": 62,
+   "n_paragraphs": 128,
+   "chars": {
+    "famous": 1005,
+    "deep": 946,
+    "original": 1038
+   }
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "generator": "scripts/latentlens/crosscheck_memorization.py",
+ "model_id": "Qwen/Qwen3-8B-Base",
+ "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+ "generated_utc": "2026-12-22T08:05:30Z",
+ "study_implementation": "latentlens/streaming.py, bf16",
+ "independent_implementation": "services/analyzer/qwen/packed.py, bf16 weights + float32 residual",
+ "passages": [
+  {
+   "source": "pride_and_prejudice",
+   "n_tokens": 160,
+   "mean_logp_independent": -2.0087150156497957,
+   "mean_logp_study": -1.9991518750000001,
+   "mean_abs_diff": 0.059655851774215694,
+   "max_abs_diff": 0.49421407470703116
+  },
+  {
+   "source": "tale_of_two_cities",
+   "n_tokens": 160,
+   "mean_logp_independent": -1.4809842526912689,
+   "mean_logp_study": -1.469606875,
+   "mean_abs_diff": 0.03514295403480531,
+   "max_abs_diff": 0.2975962951660156
+  },
+  {
+   "source": "moby_dick",
+   "n_tokens": 160,
+   "mean_logp_independent": -2.977661889791489,
+   "mean_logp_study": -2.96346125,
+   "mean_abs_diff": 0.04888823361396789,
+   "max_abs_diff": 0.20790901489257774
+  },
+  {
+   "source": "alice",
+   "n_tokens": 160,
+   "mean_logp_independent": -2.719937789440155,
+   "mean_logp_study": -2.74198625,
+   "mean_abs_diff": 0.06399066656112672,
+   "max_abs_diff": 0.6503187072753907
+  },
+  {
+   "source": "sherlock_holmes",
+   "n_tokens": 160,
+   "mean_logp_independent": -3.4047181367874146,
+   "mean_logp_study": -3.415525,
+   "mean_abs_diff": 0.04988307796478271,
+   "max_abs_diff": 0.1873146392822269
+  },
+  {
+   "source": "kjv_genesis",
+   "n_tokens": 160,
+   "mean_logp_independent": -0.25385105013847353,
+   "mean_logp_study": -0.25358437500000003,
+   "mean_abs_diff": 0.006678464956283571,
+   "max_abs_diff": 0.09611144104003877
+  },
+  {
+   "source": "declaration",
+   "n_tokens": 160,
+   "mean_logp_independent": -1.3625485599040985,
+   "mean_logp_study": -1.38794875,
+   "mean_abs_diff": 0.04414692721366884,
+   "max_abs_diff": 0.30606365661621115
+  },
+  {
+   "source": "constitution",
+   "n_tokens": 160,
+   "mean_logp_independent": -1.4659212589263917,
+   "mean_logp_study": -1.474635,
+   "mean_abs_diff": 0.037314869575500495,
+   "max_abs_diff": 0.3174781646728517
+  }
+ ],
+ "mean_abs_diff_overall": 0.043212630711793903
+}

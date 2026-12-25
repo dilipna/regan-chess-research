@@ -1,0 +1,44 @@
+{
+ "generator": "scripts/latentlens/verify_checkpoint_sha.py",
+ "model_id": "Qwen/Qwen3-8B-Base",
+ "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+ "checked_utc": "2026-12-22T08:12:10Z",
+ "all_match": true,
+ "shards": {
+  "model-00001-of-00005.safetensors": {
+   "expected": "9983f1b9ef2f60e7c3730d9bc11ada914e6ec630639b5b020a89bd158cd0446b",
+   "local": "9983f1b9ef2f60e7c3730d9bc11ada914e6ec630639b5b020a89bd158cd0446b",
+   "match": true,
+   "size_expected": 3996250744,
+   "size_local": 3996250744
+  },
+  "model-00002-of-00005.safetensors": {
+   "expected": "9aa12339835bf7a093d3d0b0a0d2d77f8538301cfc7f8e7ec7a585858ebf7a1f",
+   "local": "9aa12339835bf7a093d3d0b0a0d2d77f8538301cfc7f8e7ec7a585858ebf7a1f",
+   "match": true,
+   "size_expected": 3993160032,
+   "size_local": 3993160032
+  },
+  "model-00003-of-00005.safetensors": {
+   "expected": "c7dd5a191c8da555def0714550375b3c0117751add408fcdda0c2a79ac0186bc",
+   "local": "c7dd5a191c8da555def0714550375b3c0117751add408fcdda0c2a79ac0186bc",
+   "match": true,
+   "size_expected": 3959604768,
+   "size_local": 3959604768
+  },
+  "model-00004-of-00005.safetensors": {
+   "expected": "ad8b708792105133e03fe19e2d56c89c709f677f01285f8b3ede8947d59fd9fe",
+   "local": "ad8b708792105133e03fe19e2d56c89c709f677f01285f8b3ede8947d59fd9fe",
+   "match": true,
+   "size_expected": 3187841392,
+   "size_local": 3187841392
+  },
+  "model-00005-of-00005.safetensors": {
+   "expected": "fbf24915d47ea030bb68ab0b9488f4515a907185baa6dc26837c9c3f2326a550",
+   "local": "fbf24915d47ea030bb68ab0b9488f4515a907185baa6dc26837c9c3f2326a550",
+   "match": true,
+   "size_expected": 1244659840,
+   "size_local": 1244659840
+  }
+ }
+}
