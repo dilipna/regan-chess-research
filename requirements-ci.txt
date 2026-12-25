@@ -1,0 +1,11 @@
+# Minimal environment for the automated test suite (CI). Model-dependent tests skip when transformers or the
+# cached checkpoints are absent; data-dependent tests skip when the (git-ignored) pipeline outputs are absent.
+# torch (CPU wheel) is installed separately, see .github/workflows/ci.yml.
+chess==1.11.2
+numpy==2.5.3
+pandas==3.0.6
+pyarrow==25.0.1
+scikit-learn==1.9.1
+scipy==1.18.1
+xgboost==3.4.1
+pytest

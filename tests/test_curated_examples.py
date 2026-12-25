@@ -47,9 +47,11 @@ def test_artifact_has_no_qwen_values_while_pending():
     if not p.exists():
         pytest.skip("not exported")
     d = json.loads(p.read_text())
-    qwen_present = (config.INTERIM / "qwen" / "regan_aligned" / "test.jsonl").exists()
-    assert (d["qwen"]["status"] == "ok") == qwen_present
-    if not qwen_present:
+    # Qwen values may appear only when real scores exist. The scores file can exist while the resumable run is still
+    # partial; the exporter (experiments/20) stays "pending" until every pool position is scored.
+    if d["qwen"]["status"] == "ok":
+        assert (config.INTERIM / "qwen" / "regan_aligned" / "test.jsonl").exists()
+    else:
         for e in d["examples"]:
             if e["position"]:
                 assert all(c["qwen"] is None and c["qwen_rank"] is None for c in e["position"]["candidates"])

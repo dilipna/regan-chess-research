@@ -39,7 +39,10 @@ def _targets(split):
 
 
 def test_positions_respect_source_game_split_and_no_leakage():
-    split = json.loads((config.PROCESSED / "splits.json").read_text())
+    sp = config.PROCESSED / "splits.json"
+    if not sp.exists():
+        pytest.skip("splits.json (git-ignored pipeline output) not present")
+    split = json.loads(sp.read_text())
     games = {}
     for s in ("train", "val", "test"):
         t = _targets(s)
