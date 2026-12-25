@@ -16,7 +16,7 @@ that the softmax "does not work for chess". We test the two links head to head o
 Lichess rapid and classical games. Stockfish values every legal move; both links are fitted per Elo band at equal
 parameter counts; and differences are measured with a paired bootstrap over games. With two parameters each, the
 links predict held-out moves equally well: the difference in mean negative log-likelihood (loglog minus softmax) is
-{{ll_d_LL2}} nats, 95% CI {{ll_d_LL2_ci}}, and the interval includes zero in each of the four Elo bands. With one parameter each,
+{{ll_d_LL2}} nats, 95% CI {{ll_d_LL2_ci}}. Per Elo band, {{ll_band_summary}}. With one parameter each,
 softmax is clearly better, so Regan's exponent *c* is what makes the loglog link competitive. The links differ in
 calibration instead. The loglog link reproduces the per-band best-move match rate more closely (mean absolute error
 {{ll_ev_mae_LL2}} against {{ll_ev_mae_SM2}}), while softmax better reproduces the average scaled error and the
@@ -141,8 +141,9 @@ model fits better than softmax (*s*, *c*).
 | Loglog-linear (*s*, *c*), Regan's moment fit | {{ll_d_mom_vs_sm2}} {{ll_d_mom_vs_sm2_ci}} |
 | Maia-3 79M (sees the board, not engine values) | {{ll_d_maia}} |
 
-**Fit.** With two parameters each, the links fit equally well, on scaled and on raw values. Scaling the values makes
-no measurable difference. With one parameter each, softmax is clearly better than the loglog link, and adding *c*
+**Fit.** With two parameters each, the links fit equally well, on scaled and on raw values. Regan's value scaling
+makes no difference to softmax ({{ll_d_scale}} {{ll_d_scale_ci}}), while the loglog link fits slightly better without
+it ({{ll_d_ll_scale}} {{ll_d_ll_scale_ci}}). With one parameter each, softmax is clearly better than the loglog link, and adding *c*
 helps both. The board-aware Maia-3 is far better than either value-only link, as expected.
 
 **Table 2.** Per-band fits (two-parameter links, scaled values). ΔNLL is loglog minus softmax with a paired bootstrap
@@ -150,10 +151,11 @@ over the test games in each band. The last two columns compare actual held-out s
 
 {{ll_band_table}}
 
-The likelihood difference is small in every band and its interval includes zero in {{ll_bands_ci_all_include_0}}
-four bands. Both links fit a sensitivity *s* that falls with rating, so stronger players' choices are more
-concentrated on the best move. Softmax over-projects the best-move rate in every band, while the loglog link comes
-closer. For ASD the order reverses.
+The likelihood difference is small in every band (at most {{ll_band_max_abs}} nats). Per band, {{ll_band_summary}}.
+The actual best-move rate rises with rating, from {{ll_ev_lo}} in the lowest band to {{ll_ev_hi}} in the highest. The
+fitted *s* and *c* trade off against each other, so they are better compared through these projections than one at a
+time. Softmax over-projects the best-move rate in every band, and the loglog link's projection is closer
+{{ll_n_ev_ll}}. For ASD it is the other way round: softmax is closer {{ll_n_asd_sm}}.
 
 **Table 3.** Observed and predicted numbers of held-out choices by value lost (two-parameter links, scaled values).
 
@@ -201,8 +203,8 @@ at greater depth. Our result is therefore about the link function alone.
 
 ## 8 Limitations
 
-- **Interim and small.** {{paper_coverage}} The training sample is {{ll_train_pos}} positions; parameters are fitted
-  per band, not per player.
+- **Sample size.** {{paper_coverage}}Fitting uses {{ll_train_pos}} positions from {{ll_train_games}} games and
+  evaluation {{ll_test_pos}} positions from {{ll_test_games}} games. Parameters are fitted per band, not per player.
 - **One engine depth.** Values come from Stockfish 19 at depth 12, a single depth, so the *h* term cannot be fitted.
 - **Online games.** Lichess rapid and classical games may differ from over-the-board classical games in time use and
   care.

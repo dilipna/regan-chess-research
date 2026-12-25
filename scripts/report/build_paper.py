@@ -32,8 +32,7 @@ def paper_values() -> dict[str, str]:
         f"> **Interim results.** {lc['test_games']} of {lc['test_games_total']} test games have been valued so far; "
         "every number below is regenerated when the valuation run completes.")
     V["paper_coverage"] = ("" if complete else
-        f"The test set so far is {lc['test_positions']:,} positions from {lc['test_games']} of "
-        f"{lc['test_games_total']} games.")
+        f"Interim: {lc['test_games']} of {lc['test_games_total']} test games valued so far. ")
     dd = {(d["from"], d["to"]): d for d in L["paired_differences"]}
     sm2 = L["test"]["SM2_scaled"]["mean_nll"]
     V["ll_d_mom_vs_sm2"] = br.signed(dd[("SM2_scaled", "LL2_scaled_moments")]["delta_mean_nll"])
@@ -49,15 +48,32 @@ def paper_values() -> dict[str, str]:
 
     bands = L["by_band"].values()
     fs = list(L["fits"]["SM2_scaled"].values())
+    # per-band summary sentence, chosen by the data
+    words = {0: "none", 1: "one", 2: "two", 3: "three", 4: "all four"}
+    inside = [b for b, v in L["by_band"].items() if v["ci95"][0] <= 0 <= v["ci95"][1]]
+    if len(inside) == len(L["by_band"]):
+        V["ll_band_summary"] = "the interval includes zero in each of the four bands"
+    else:
+        parts = [f"in the {b.replace('-', '–')} band {'softmax' if v['delta_LL2_minus_SM2'] > 0 else 'the loglog link'} "
+                 f"fits better ({br.signed(v['delta_LL2_minus_SM2'])} {br.cis(v['ci95'])})"
+                 for b, v in L["by_band"].items() if b not in inside]
+        V["ll_band_summary"] = f"the interval includes zero in {words[len(inside)]} of the four bands; " + "; ".join(parts)
+    V["ll_band_max_abs"] = f"{max(abs(v['delta_LL2_minus_SM2']) for v in bands):.3f}"
+    ev_actual = [f["test_actual_ev_rate"] for f in fs]
+    fl = list(L["fits"]["LL2_scaled"].values())
+    err = lambda f, k: abs(f[f"test_projected_{k}"] - f[f"test_actual_{k}"])
+    in_bands = lambda k: "in all four bands" if k == 4 else f"in {words[k]} of the four bands"
+    V["ll_n_ev_ll"] = in_bands(sum(err(b, "ev_rate") < err(a, "ev_rate") for a, b in zip(fs, fl)))
+    V["ll_n_asd_sm"] = in_bands(sum(err(a, "asd") < err(b, "asd") for a, b in zip(fs, fl)))
+    V["ll_ev_lo"], V["ll_ev_hi"] = f"{ev_actual[0]:.3f}", f"{ev_actual[-1]:.3f}"
     claims = {
-        "every band's CI includes 0 (abstract and section 6)": all(b["ci95"][0] <= 0 <= b["ci95"][1] for b in bands),
+        "every band's difference is small (< 0.03 nats)": all(abs(b["delta_LL2_minus_SM2"]) < 0.03 for b in bands),
         "raw-value two-parameter links also fit equally": dd[("SM2_raw", "LL2_raw")]["ci95"][0] <= 0 <= dd[("SM2_raw", "LL2_raw")]["ci95"][1],
-        "scaling makes no measurable difference": dd[("SM2_scaled", "SM2_raw")]["ci95"][0] <= 0 <= dd[("SM2_scaled", "SM2_raw")]["ci95"][1],
+        "scaling makes no difference to softmax": dd[("SM2_scaled", "SM2_raw")]["ci95"][0] <= 0 <= dd[("SM2_scaled", "SM2_raw")]["ci95"][1],
+        "loglog fits better on raw values": dd[("LL2_scaled", "LL2_raw")]["ci95"][1] < 0,
         "c helps the loglog link": L["test"]["LL1_scaled"]["mean_nll"] > L["test"]["LL2_scaled"]["mean_nll"],
         "softmax over-projects best-move rate in every band": all(f["test_projected_ev_rate"] > f["test_actual_ev_rate"] for f in fs),
-        "s falls with rating for both links": all(
-            all(a["s"] > b["s"] for a, b in zip(list(L["fits"][k].values())[1:], list(L["fits"][k].values())[2:]))
-            for k in ("SM2_scaled", "LL2_scaled")),
+        "actual best-move rate rises with rating": all(a < b for a, b in zip(ev_actual, ev_actual[1:])),
         "Maia far better than value-only links": L["test"]["MAIA"]["mean_nll"] < sm2 - 0.5,
     }
     broken = [k for k, ok in claims.items() if not ok]

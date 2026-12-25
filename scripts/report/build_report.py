@@ -48,12 +48,18 @@ def cip(c, d=1):
     return f"[{100 * c[0]:.{d}f}, {100 * c[1]:.{d}f}]"
 
 
+def _nz(x, d):
+    """Drop the sign of values that round to zero, so the text never shows -0.000."""
+    return 0.0 if abs(x) < 0.5 * 10 ** -d else x
+
+
 def signed(x, d=3):
-    return f"{x:+.{d}f}"
+    x = _nz(x, d)
+    return f"{x:+.{d}f}" if x else f"{0:.{d}f}"
 
 
 def cis(c, d=3):
-    return f"[{c[0]:+.{d}f}, {c[1]:+.{d}f}]"
+    return f"[{signed(c[0], d)}, {signed(c[1], d)}]"
 
 
 def values() -> dict[str, str]:
@@ -278,6 +284,8 @@ def values() -> dict[str, str]:
         V[f"ll_x2_{k}"] = f"{sum((o - q) ** 2 / q for o, q in zip(b['observed_choices'], b['predicted_choices'])):.1f}"
     V["ll_d_mom_sm"] = signed(dd[("SM2_scaled", "SM2_scaled_moments")]["delta_mean_nll"])
     V["ll_d_mom_sm_ci"] = cis(dd[("SM2_scaled", "SM2_scaled_moments")]["ci95"])
+    V["ll_d_ll_scale"] = signed(dd[("LL2_scaled", "LL2_raw")]["delta_mean_nll"])
+    V["ll_d_ll_scale_ci"] = cis(dd[("LL2_scaled", "LL2_raw")]["ci95"])
     V["ll_d_LL2_raw"] = signed(dd[("SM2_raw", "LL2_raw")]["delta_mean_nll"])
     V["ll_d_LL2_raw_ci"] = cis(dd[("SM2_raw", "LL2_raw")]["ci95"])
     V["ll_nll_ll2"] = f3(L["test"]["LL2_scaled"]["mean_nll"])
@@ -315,6 +323,8 @@ def values() -> dict[str, str]:
         "loglog over-predicts large blunders more": b_ll[-1] < b_sm[-1] and b_ll[-1] < 1,
         "softmax lower ASD error": float(V["ll_asd_mae_SM2"]) < float(V["ll_asd_mae_LL2"]),
         "softmax closer over all bins (Pearson X2)": float(V["ll_x2_SM2"]) < float(V["ll_x2_LL2"]),
+        "scaling makes no difference to softmax": dd[("SM2_scaled", "SM2_raw")]["ci95"][0] <= 0 <= dd[("SM2_scaled", "SM2_raw")]["ci95"][1],
+        "loglog fits better on raw values": dd[("LL2_scaled", "LL2_raw")]["ci95"][1] < 0,
         "moment fit costs loglog more than softmax": dd[("LL2_scaled", "LL2_scaled_moments")]["delta_mean_nll"] >
                                                      dd[("SM2_scaled", "SM2_scaled_moments")]["delta_mean_nll"],
     }

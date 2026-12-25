@@ -94,8 +94,8 @@ def main():
     b.set_title("B  Where each link mis-predicts human choices", loc="left", color=INK, fontsize=11)
 
     cov = r["coverage"]
-    status = "" if r["status"] == "complete" else "interim: "
-    fig.text(0.01, -0.16, f"{status}fitted per Elo band on {cov['train_positions']:,} positions from "
+    status = "Fitted" if r["status"] == "complete" else "Interim: fitted"
+    fig.text(0.01, -0.16, f"{status} per Elo band on {cov['train_positions']:,} positions from "
              f"{cov['train_games']} training games; evaluated on {cov['test_positions']:,} positions from "
              f"{cov['test_games']} of {cov['test_games_total']} held-out test games. Scaled value differences.\n"
              f"Intervals: 95% paired source-game cluster bootstrap. Reference: Maia-3 79M, which sees the board, scores "

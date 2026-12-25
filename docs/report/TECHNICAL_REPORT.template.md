@@ -280,7 +280,8 @@ each value-loss bin (1 = calibrated).*
 
 - **Likelihood.** With two parameters each, the two links fit held-out human moves equally well: the confidence
   interval for the difference includes zero. With one parameter each, softmax is clearly better, so Regan's exponent
-  *c* is what makes the loglog link competitive.
+  *c* is what makes the loglog link competitive. Regan's value scaling makes no difference to softmax, and the loglog
+  link fits slightly better without it ({{ll_d_ll_scale}} {{ll_d_ll_scale_ci}}).
 - **Calibration.** Here the links differ.
   - The loglog link reproduces the share of best-move choices (observed ÷ predicted {{ll_best_LL2}}, against
     {{ll_best_SM2}} for softmax).
