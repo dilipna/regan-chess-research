@@ -3,6 +3,7 @@
 [![CI](https://github.com/dilipna/regan-chess-research/actions/workflows/ci.yml/badge.svg)](https://github.com/dilipna/regan-chess-research/actions/workflows/ci.yml)
 **Live site:** [chessassistlens.vercel.app](https://chessassistlens.vercel.app) ·
 **Technical report:** [Markdown](docs/TECHNICAL_REPORT.md) / [PDF](docs/TECHNICAL_REPORT.pdf) ·
+**Paper draft (loglog vs softmax):** [Markdown](docs/paper/loglog_link.md) / [PDF](docs/paper/loglog_link.pdf) ·
 **All numbers:** [`data/artifacts/`](data/artifacts) and [`results/latentlens/`](results/latentlens)
 
 An independent research project in two parts, built on Kenneth W. Regan's published work on statistical
@@ -30,7 +31,7 @@ Everything runs on a laptop with a 4 GB GPU, including the 16 GB Qwen3-8B model 
 | 3 | **A general 8B LLM predicts human moves far worse than a 79M chess model**, and worse than the trivial rule "the human plays Stockfish's top move", even with Stockfish's evaluations in its prompt. | Held-out top-1 accuracy: Maia-3 79M 58.2%, engine rule 38.5%, Qwen3-8B 18.8% [17.1, 20.2] *(interim)* |
 | 4 | **The LLM's likelihood points the wrong way for detection.** Qwen3-8B follows the engine lines in its prompt, so engine-substituted moves look *less* surprising to it than human ones and its pre-registered surprise score is below chance. | Task-2 ROC-AUC: Qwen 0.325 [0.294, 0.348], Regan-style z 0.770, Maia 0.708 *(interim)* |
 | 5 | **Verbatim recall is not monotonic in model size.** Top-1 recall of famous openings rises from 70.8% (0.6B) to 86.9% (1.7B) and 94.8% (4B), then *falls* to 59.8% at 8B. Never-published text in the same style stays between 38.7% and 44.7% for every size, so the famous-minus-new gap is +0.32, +0.45, +0.50, +0.21. | 8 public-domain sources × 3 tiers (famous / mid-book / new), 4 sizes, bootstrap over sources ([summary](results/latentlens/memorization/summary.json)). The 8B drop survives an independent implementation (0.007–0.064 nats/token apart), a float32 and batch-size-1 spot check, and SHA-256 verification of the weights against the Hub |
-| 6 | **Regan's loglog-linear link vs softmax: equal fit, better best-move calibration.** At equal parameter counts, the two links predict held-out human moves equally well, but the loglog link reproduces how often players find the best move (the statistic Regan's tests rely on). It also over-predicts large blunders. | Held-out ΔNLL +0.018 [-0.004, +0.041]; best-move observed ÷ predicted 0.98 vs 0.93 for softmax *(interim)* ([experiment](experiments/30_loglog_vs_softmax.py)) |
+| 6 | **Regan's loglog-linear link vs softmax: equal fit, better best-move calibration.** At equal parameter counts, the two links predict held-out human moves equally well, but the loglog link reproduces how often players find the best move (the statistic Regan's tests rely on). It also over-predicts large blunders. | Held-out ΔNLL +0.013 [-0.003, +0.027]; best-move observed ÷ predicted 0.98 vs 0.92 for softmax *(interim)* ([experiment](experiments/30_loglog_vs_softmax.py)) |
 
 > Rows marked *interim* use the 32 of 321 held-out test games (1,274 of 12,863 positions) scored so far by the laptop-GPU run, a random subset of whole games since Lichess ids are random. Maia and the engine rule are evaluated on the same positions. `experiments/27` and `scripts/report/build_report.py` regenerate these rows when the run completes.
 <!-- findings:end -->
@@ -98,8 +99,14 @@ python experiments/27_qwen_heldout_eval.py && python experiments/28_figures_held
 .venv-latent/Scripts/python scripts/latentlens/crosscheck_memorization.py                # independent 8B re-score
 .venv-latent/Scripts/python scripts/latentlens/verify_checkpoint_sha.py --model Qwen/Qwen3-8B-Base --revision 49e3418f...
 
-# report + README key findings, regenerated from the artifacts (PDF needs markdown-it-py and Chrome/Edge)
+# Regan's loglog-linear link vs softmax (Stockfish values for every legal move)
+python experiments/29_all_move_values.py --split train --games 120 --workers 10
+python experiments/29_all_move_values.py --split test --workers 10
+python experiments/30_loglog_vs_softmax.py && python experiments/31_figures_loglog.py
+
+# report, paper draft and README key findings, regenerated from the artifacts (PDF needs markdown-it-py and Chrome/Edge)
 .venv-latent/Scripts/python scripts/report/build_report.py --pdf
+.venv-latent/Scripts/python scripts/report/build_paper.py --pdf
 
 pytest tests                       # Python tests (model-dependent tests skip without cached checkpoints)
 cd apps/web && npm ci && npm test && npm run build

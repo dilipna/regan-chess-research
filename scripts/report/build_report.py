@@ -273,6 +273,34 @@ def values() -> dict[str, str]:
         V[f"ll_best_{k}"], V[f"ll_blunder_{k}"] = f"{r[0]:.2f}", f"{r[-1]:.2f}"
         fits = L["fits"][f"{k}_scaled"].values()
         V[f"ll_ev_mae_{k}"] = f"{sum(abs(f['test_projected_ev_rate'] - f['test_actual_ev_rate']) for f in fits) / len(fits):.3f}"
+        V[f"ll_asd_mae_{k}"] = f"{sum(abs(f['test_projected_asd'] - f['test_actual_asd']) for f in fits) / len(fits):.3f}"
+        b = sh[f"{k}_scaled"]
+        V[f"ll_x2_{k}"] = f"{sum((o - q) ** 2 / q for o, q in zip(b['observed_choices'], b['predicted_choices'])):.1f}"
+    V["ll_d_mom_sm"] = signed(dd[("SM2_scaled", "SM2_scaled_moments")]["delta_mean_nll"])
+    V["ll_d_mom_sm_ci"] = cis(dd[("SM2_scaled", "SM2_scaled_moments")]["ci95"])
+    V["ll_d_LL2_raw"] = signed(dd[("SM2_raw", "LL2_raw")]["delta_mean_nll"])
+    V["ll_d_LL2_raw_ci"] = cis(dd[("SM2_raw", "LL2_raw")]["ci95"])
+    V["ll_nll_ll2"] = f3(L["test"]["LL2_scaled"]["mean_nll"])
+    V["ll_nll_maia"] = f3(L["test"]["MAIA"]["mean_nll"])
+    V["ll_n_boot"] = f"{L['bootstrap']['n']:,}"
+    # per-band table: fitted parameters, held-out paired difference, projected vs actual aggregate statistics
+    rows = ["| Elo band | Positions (games) | Softmax *s*, *c* | Loglog *s*, *c* | ΔNLL loglog − softmax [95% CI] "
+            "| Best-move rate: actual / softmax / loglog | ASD: actual / softmax / loglog |", "|---|---|---|---|---|---|---|"]
+    for band in L["bands"]:
+        bb, fs, fl = L["by_band"][band], L["fits"]["SM2_scaled"][band], L["fits"]["LL2_scaled"][band]
+        rows.append(f"| {band.replace('-', '–')} | {bb['positions']:,} ({bb['games']}) | {fs['s']:.3f}, {fs['c']:.2f} | "
+                    f"{fl['s']:.3f}, {fl['c']:.2f} | {signed(bb['delta_LL2_minus_SM2'])} {cis(bb['ci95'])} | "
+                    f"{fs['test_actual_ev_rate']:.3f} / {fs['test_projected_ev_rate']:.3f} / {fl['test_projected_ev_rate']:.3f} | "
+                    f"{fs['test_actual_asd']:.3f} / {fs['test_projected_asd']:.3f} / {fl['test_projected_asd']:.3f} |")
+    V["ll_band_table"] = "\n".join(rows)
+    V["ll_bands_ci_all_include_0"] = "all" if all(v["ci95"][0] <= 0 <= v["ci95"][1] for v in L["by_band"].values()) else "not all"
+    bs, bl = sh["SM2_scaled"], sh["LL2_scaled"]
+    rows = ["| Value lost (pawns) | Observed | Softmax predicted | Loglog predicted | Obs ÷ pred, softmax | Obs ÷ pred, loglog |",
+            "|---|---|---|---|---|---|"]
+    for i, lab in enumerate(bs["bins_pawns"]):
+        rows.append(f"| {lab} | {bs['observed_choices'][i]:,.0f} | {bs['predicted_choices'][i]:,.1f} | "
+                    f"{bl['predicted_choices'][i]:,.1f} | {bs['observed_over_predicted'][i]:.2f} | {bl['observed_over_predicted'][i]:.2f} |")
+    V["ll_bins_table"] = "\n".join(rows)
 
     # the report's prose makes directional claims about this result; refuse to render if the data stop supporting them
     ll2, sm1, ll1 = dd[("SM2_scaled", "LL2_scaled")], dd[("SM2_scaled", "SM1_scaled")], dd[("SM2_scaled", "LL1_scaled")]
@@ -285,6 +313,10 @@ def values() -> dict[str, str]:
         "loglog closer to calibrated on best-move share": abs(b_ll[0] - 1) < abs(b_sm[0] - 1),
         "loglog lower best-move-rate error": float(V["ll_ev_mae_LL2"]) < float(V["ll_ev_mae_SM2"]),
         "loglog over-predicts large blunders more": b_ll[-1] < b_sm[-1] and b_ll[-1] < 1,
+        "softmax lower ASD error": float(V["ll_asd_mae_SM2"]) < float(V["ll_asd_mae_LL2"]),
+        "softmax closer over all bins (Pearson X2)": float(V["ll_x2_SM2"]) < float(V["ll_x2_LL2"]),
+        "moment fit costs loglog more than softmax": dd[("LL2_scaled", "LL2_scaled_moments")]["delta_mean_nll"] >
+                                                     dd[("SM2_scaled", "SM2_scaled_moments")]["delta_mean_nll"],
     }
     broken = [k for k, ok in claims.items() if not ok]
     if broken:
@@ -321,13 +353,14 @@ em.cap, p.cap { font-size: 8.9pt; }
 """
 
 
-def build_pdf(md_text: str) -> None:
+def build_pdf(md_text: str, out_pdf: Path | None = None, base: Path | None = None, title: str = "Technical report") -> None:
     from markdown_it import MarkdownIt
 
+    out_pdf = out_pdf or OUT_PDF
     html = MarkdownIt("commonmark", {"html": True}).enable("table").render(md_text)
-    figs = ROOT / "docs"
+    figs = base or ROOT / "docs"
     html = re.sub(r'src="([^"]+)"', lambda mo: f'src="{(figs / mo.group(1)).resolve().as_uri()}"', html)
-    doc = f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>Technical report</title><style>{CSS}</style></head><body>{html}</body></html>"
+    doc = f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head><body>{html}</body></html>"
     browsers = [Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
                 Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
                 Path("C:/Program Files/Microsoft/Edge/Application/msedge.exe")]
@@ -338,8 +371,8 @@ def build_pdf(md_text: str) -> None:
         page = Path(tmp) / "report.html"
         page.write_text(doc, encoding="utf-8")
         subprocess.run([exe, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={tmp}/profile",
-                        f"--print-to-pdf={OUT_PDF}", page.as_uri()], check=True, capture_output=True, timeout=180)
-    print("wrote", OUT_PDF.relative_to(ROOT))
+                        f"--print-to-pdf={out_pdf}", page.as_uri()], check=True, capture_output=True, timeout=180)
+    print("wrote", out_pdf.relative_to(ROOT))
 
 
 def main() -> None:

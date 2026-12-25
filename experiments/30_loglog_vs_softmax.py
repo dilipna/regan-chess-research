@@ -247,7 +247,7 @@ def main():
                               "ci95": [float(np.percentile(boots[k], 2.5)), float(np.percentile(boots[k], 97.5))]}
     pairs = [("SM2_scaled", "SM1_scaled"), ("SM2_scaled", "LL1_scaled"), ("SM1_raw", "LL1_raw"), ("SM2_raw", "LL2_raw"), ("SM1_scaled", "LL1_scaled"), ("SM2_scaled", "LL2_scaled"),
              ("SM2_scaled", "SM2_raw"), ("LL2_scaled", "LL2_raw"), ("LL2_scaled", "LL2_scaled_moments"),
-             ("SM2_scaled", "SM2_scaled_moments"), ("LL2_scaled", "MAIA")]
+             ("SM2_scaled", "SM2_scaled_moments"), ("SM2_scaled", "LL2_scaled_moments"), ("LL2_scaled", "MAIA")]
     results["paired_differences"] = []
     for a, b in pairs:
         d = boots[b] - boots[a]
@@ -255,6 +255,22 @@ def main():
             "from": a, "to": b, "delta_mean_nll": float(nll[b].mean() - nll[a].mean()),
             "ci95": [float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))],
             "share_ge_0": float((d >= 0).mean()), "note": "negative = 'to' fits better (lower NLL)"})
+
+    # per Elo band: LL2 - SM2 (scaled), paired bootstrap over the test games that have positions in the band
+    results["by_band"] = {}
+    rng_b = np.random.default_rng(SEED + 1)
+    for band in sorted(te["band"].unique()):
+        rows = te.index[te["band"] == band].to_numpy()
+        bidx = pd.Series(rows).groupby(games[rows]).apply(np.array).to_dict()
+        bg = np.array(list(bidx))
+        diff = nll["LL2_scaled"] - nll["SM2_scaled"]
+        bd = np.array([diff[np.concatenate([bidx[g] for g in rng_b.choice(bg, len(bg), replace=True)])].mean()
+                       for _ in range(N_BOOT)])
+        results["by_band"][band] = {
+            "positions": int(len(rows)), "games": int(len(bg)),
+            "SM2_scaled_nll": float(nll["SM2_scaled"][rows].mean()), "LL2_scaled_nll": float(nll["LL2_scaled"][rows].mean()),
+            "delta_LL2_minus_SM2": float(diff[rows].mean()),
+            "ci95": [float(np.percentile(bd, 2.5)), float(np.percentile(bd, 97.5))]}
 
     # where each link errs: observed vs predicted share of choices by value-loss bin (best fits, scaled deltas)
     shape = {}

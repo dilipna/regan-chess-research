@@ -261,19 +261,19 @@ recovers known parameters and prefers the true link, so the comparison can tell 
 here is monotone in δ, so each one's top choice is the engine's move and top-1 accuracy cannot separate them.
 Likelihood and calibration can.
 
-> **Interim.** Evaluated on the 50 of 321 test games valued so far (whole games, random by Lichess id); the valuation run is resumable and this section is regenerated when it completes.
+> **Interim.** Evaluated on the 106 of 321 test games valued so far (whole games, random by Lichess id); the valuation run is resumable and this section is regenerated when it completes.
 
-**Table 5.** Held-out mean NLL of the played move relative to softmax (*s*, *c*), whose NLL is 2.204 nats
-(uniform: 3.380). The data are 1,859 positions from 50 of 321
+**Table 5.** Held-out mean NLL of the played move relative to softmax (*s*, *c*), whose NLL is 2.169 nats
+(uniform: 3.323). The data are 4,220 positions from 106 of 321
 test games, with scaled δ and a paired source-game bootstrap. Negative means the model fits better.
 
 | Model | ΔNLL vs softmax (*s*, *c*) [95% CI] |
 |---|---|
-| Loglog-linear (*s*, *c*) | +0.018 [-0.004, +0.041] |
-| Softmax (*s*) | +0.045 [+0.027, +0.067] |
-| Loglog-linear (*s*) | +0.139 [+0.094, +0.188] |
-| Softmax (*s*, *c*) on raw instead of scaled δ | +0.004 [-0.013, +0.021] |
-| Maia-3 79M (sees the board, not engine values) | -0.92 |
+| Loglog-linear (*s*, *c*) | +0.013 [-0.003, +0.027] |
+| Softmax (*s*) | +0.035 [+0.024, +0.048] |
+| Loglog-linear (*s*) | +0.115 [+0.086, +0.145] |
+| Softmax (*s*, *c*) on raw instead of scaled δ | +0.003 [-0.009, +0.014] |
+| Maia-3 79M (sees the board, not engine values) | -0.89 |
 
 ![Loglog-linear vs softmax](figures/loglog_vs_softmax.png)
 
@@ -287,16 +287,20 @@ each value-loss bin (1 = calibrated).*
   *c* is what makes the loglog link competitive.
 - **Calibration.** Here the links differ.
   - The loglog link reproduces the share of best-move choices (observed ÷ predicted 0.98, against
-    0.93 for softmax).
-  - It also reproduces the per-band best-move rate (mean absolute error 0.012, against
-    0.026). That is the aggregate statistic Regan's cheating tests are built on.
-  - It over-predicts large blunders, of more than 2 pawns (observed ÷ predicted 0.76, against
-    0.97).
-- **Fitting method.** Regan's moment fit costs +0.043 [+0.022, +0.069] nats of held-out likelihood relative to
-  maximum likelihood, as expected, since it optimizes a different criterion.
+    0.92 for softmax).
+  - It also reproduces the per-band best-move rate (mean absolute error 0.013, against
+    0.032), one of the two aggregate statistics Regan's cheating tests are built on.
+  - Softmax does better on the other one, the average scaled difference (ASD; mean absolute error 0.021, against 0.036).
+  - The loglog link over-predicts large blunders, of more than 2 pawns (observed ÷ predicted 0.75,
+    against 0.98), and over all seven value-loss bins softmax is the closer of the two (Pearson X²
+    31.6 against 46.2; descriptive, since choices within a game are dependent).
+- **Fitting method.** For the loglog link, Regan's moment fit costs +0.038 [+0.024, +0.054] nats of held-out
+  likelihood relative to maximum likelihood, since it optimizes a different criterion. For softmax it costs almost
+  nothing (+0.001 [-0.001, +0.003]): its maximum-likelihood fit already nearly matches the two statistics.
 
 So the data support a narrower claim than the talk makes. The loglog link does not predict individual human moves
-better, but it reproduces the aggregate best-move rate more faithfully. Regan's full model adds a depth term *h*,
+better, and neither link is calibrated everywhere: the loglog link gets the best-move rate right and the blunder tail
+wrong, softmax the reverse. Regan's full model adds a depth term *h*,
 which needs values at several search depths and is not modelled here; it may account for the remaining difference.
 
 ## 9 Limitations

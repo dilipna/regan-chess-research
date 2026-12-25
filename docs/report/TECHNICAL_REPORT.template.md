@@ -285,14 +285,18 @@ each value-loss bin (1 = calibrated).*
   - The loglog link reproduces the share of best-move choices (observed ÷ predicted {{ll_best_LL2}}, against
     {{ll_best_SM2}} for softmax).
   - It also reproduces the per-band best-move rate (mean absolute error {{ll_ev_mae_LL2}}, against
-    {{ll_ev_mae_SM2}}). That is the aggregate statistic Regan's cheating tests are built on.
-  - It over-predicts large blunders, of more than 2 pawns (observed ÷ predicted {{ll_blunder_LL2}}, against
-    {{ll_blunder_SM2}}).
-- **Fitting method.** Regan's moment fit costs {{ll_d_mom}} {{ll_d_mom_ci}} nats of held-out likelihood relative to
-  maximum likelihood, as expected, since it optimizes a different criterion.
+    {{ll_ev_mae_SM2}}), one of the two aggregate statistics Regan's cheating tests are built on.
+  - Softmax does better on the other one, the average scaled difference (ASD; mean absolute error {{ll_asd_mae_SM2}}, against {{ll_asd_mae_LL2}}).
+  - The loglog link over-predicts large blunders, of more than 2 pawns (observed ÷ predicted {{ll_blunder_LL2}},
+    against {{ll_blunder_SM2}}), and over all seven value-loss bins softmax is the closer of the two (Pearson X²
+    {{ll_x2_SM2}} against {{ll_x2_LL2}}; descriptive, since choices within a game are dependent).
+- **Fitting method.** For the loglog link, Regan's moment fit costs {{ll_d_mom}} {{ll_d_mom_ci}} nats of held-out
+  likelihood relative to maximum likelihood, since it optimizes a different criterion. For softmax it costs almost
+  nothing ({{ll_d_mom_sm}} {{ll_d_mom_sm_ci}}): its maximum-likelihood fit already nearly matches the two statistics.
 
 So the data support a narrower claim than the talk makes. The loglog link does not predict individual human moves
-better, but it reproduces the aggregate best-move rate more faithfully. Regan's full model adds a depth term *h*,
+better, and neither link is calibrated everywhere: the loglog link gets the best-move rate right and the blunder tail
+wrong, softmax the reverse. Regan's full model adds a depth term *h*,
 which needs values at several search depths and is not modelled here; it may account for the remaining difference.
 
 ## 9 Limitations
