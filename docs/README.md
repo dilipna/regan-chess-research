@@ -4,6 +4,11 @@
 [`report/TECHNICAL_REPORT.template.md`](report/TECHNICAL_REPORT.template.md) by
 [`scripts/report/build_report.py`](../scripts/report/build_report.py); edit the template, not the output.
 
+**Paper draft:** [*Does the Softmax Fail for Chess?*](paper/loglog_link.md) ([PDF](paper/loglog_link.pdf)), a held-out
+test of Regan's loglog-linear move-choice model against softmax. Generated from
+[`paper/loglog_link.template.md`](paper/loglog_link.template.md) by
+[`scripts/report/build_paper.py`](../scripts/report/build_paper.py), with the same numbers as the report.
+
 ## Research record
 
 | Document | What it covers |
