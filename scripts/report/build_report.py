@@ -27,6 +27,7 @@ OUT_MD = ROOT / "docs" / "TECHNICAL_REPORT.md"
 OUT_PDF = ROOT / "docs" / "TECHNICAL_REPORT.pdf"
 FINDINGS = ROOT / "docs" / "report" / "README_findings.template.md"
 README = ROOT / "README.md"
+REPO_URL = "https://github.com/dilipna/regan-chess-research/blob/HEAD"
 
 
 def load(p: Path):
@@ -383,6 +384,9 @@ def build_pdf(md_text: str, out_pdf: Path | None = None, base: Path | None = Non
     html = MarkdownIt("commonmark", {"html": True}).enable("table").render(md_text)
     figs = base or ROOT / "docs"
     html = re.sub(r'src="([^"]+)"', lambda mo: f'src="{(figs / mo.group(1)).resolve().as_uri()}"', html)
+    # relative links would resolve to the temporary build folder, so send them to the repository instead
+    html = re.sub(r'href="(?![a-z]+:|#)([^"]+)"',
+                  lambda mo: f'href="{REPO_URL}/{(figs / mo.group(1)).resolve().relative_to(ROOT).as_posix()}"', html)
     doc = f"<!DOCTYPE html><html><head><meta charset='utf-8'><title>{title}</title><style>{CSS}</style></head><body>{html}</body></html>"
     browsers = [Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
                 Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
