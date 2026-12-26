@@ -6,8 +6,8 @@
 
 *Draft for review by Prof. Kenneth W. Regan. Authorship, affiliation and acknowledgments are to be agreed
 with him before any submission. Every number below is generated from the result artifacts
-(`data/artifacts/textdet_q06.json`, `data/artifacts/textdet_q06i.json`); the build stops if a claim in the text is no
-longer supported by them.*
+(`data/artifacts/textdet_q06.json`, `textdet_q06i.json` and `textdet_q17.json`); the build stops if a claim in the
+text is no longer supported by them.*
 
 ## Abstract
 
@@ -290,7 +290,7 @@ evidence that the model fits the population being tested, as Regan's chess repor
 
 * **One small scoring model.** Qwen3-0.6B detects RAID's generators less well than the 7B scorers in the original
   papers; absolute detection rates are lower than published ones, and comparisons between detectors are the
-  result. A check with Qwen3-1.7B-Base is pending.
+  result. A check with Qwen3-1.7B-Base gives the same fitted human model (s = 1.02, c = 1.01) and the same ordering of power: at 1% false positives the pre-specified Regan z detects 37.4% of machine texts and Fast-DetectGPT 51.0%. The z-tests flagged at most 0.9% of 64–256-token texts; in held-out domains the highest rate was 1.75% (7 of 400 news texts, for both z-tests), which a test with a true 1% rate reaches with probability 0.11.
 * **Four of RAID's eight domains**, those exposed by the dataset viewer, and RAID's 2023 generators. No adversarial
   attacks or paraphrasing were tested.
 * **Human texts may be in the scoring model's training data.** That would make human text look more predictable;

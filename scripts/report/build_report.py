@@ -339,6 +339,12 @@ def values() -> dict[str, str]:
     sp.loader.exec_module(bpt)
     V.update(bpt.values())
 
+    # thinking time vs decision quality: same values (and claim checks) as its paper draft
+    sp = importlib.util.spec_from_file_location("build_paper_thinking", Path(__file__).with_name("build_paper_thinking.py"))
+    bpth = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(bpth)
+    V.update(bpth.values())
+
     V["date"] = time.strftime("%Y-%m-%d")
     return V
 

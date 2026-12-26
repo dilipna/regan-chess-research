@@ -44,11 +44,11 @@ CHUNKS = {"q06": (128, 32768), "q17": (32, 8192), "q06i": (128, 32768)}
 POS_CHUNK, VOCAB_CHUNK = CHUNKS["q06"]
 
 
-def load(model_id: str, revision: str | None):
+def load(model_id: str, revision: str | None, device: str = "cuda"):
     from huggingface_hub import HfApi
     from transformers import AutoModelForCausalLM
     rev = revision or HfApi().model_info(model_id).sha
-    m = AutoModelForCausalLM.from_pretrained(model_id, revision=rev, dtype=torch.bfloat16, device_map="cuda")
+    m = AutoModelForCausalLM.from_pretrained(model_id, revision=rev, dtype=torch.bfloat16, device_map=device)
     m.eval()
     return m, rev
 
