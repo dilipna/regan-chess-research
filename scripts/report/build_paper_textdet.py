@@ -104,8 +104,7 @@ def values() -> dict[str, str]:
     if Ri:
         iv = ivals(Ri)
         V["td_i_s"], V["td_i_worst"], V["td_i_regan_max"] = iv["s"], iv["worst"], iv["regan_max"]
-    V["td_q17_note"] = (f"A check with Qwen3-1.7B-Base is in `data/artifacts/textdet_q17.json`." if Rq else
-                        "A check with Qwen3-1.7B-Base is pending.")
+    V["td_q17_note"] = q17_note(Rq) if Rq else "A check with Qwen3-1.7B-Base is pending."
     V["td_abstract_findings"] = (
         f"the fitted human model is almost exactly the base scoring model (s = {V['td_s']}, c = {V['td_c']}), which "
         f"is why Fast-DetectGPT's nominal thresholds hold. The z-tests kept false positives at or below "
@@ -195,6 +194,36 @@ def instruct_report(Ri) -> str:
             f"{v['fdg_mean']}. Recalibrated on human texts it holds 1% in-domain but flags up to {v['worst']} of human "
             f"texts in a held-out domain or at 64 tokens; Regan's fitted, standardised z stays at or below "
             f"{v['regan_max']} everywhere.")
+
+
+def q17_note(Rq) -> str:
+    """The scale check (Qwen3-1.7B-Base), stated as numbers; the build stops if a phrase below is not supported."""
+    from scipy.stats import binom
+    sm2, det, comp = Rq["human_model"]["params"]["SM2"], Rq["detectors"], Rq["comparisons"]["fdg_conformal"]
+    lodo, bl = Rq["leave_one_domain_out"], Rq["by_length"]
+    zkeys = ("regan_primary_nominal", "fdg_nominal")
+    worst = max(lodo[dm][k]["fpr"] for dm in lodo for k in zkeys)
+    at = sorted({(dm, k) for dm in lodo for k in zkeys if lodo[dm][k]["fpr"] == worst})
+    dm = at[0][0]
+    n_h = Rq["data"]["by_domain"][dm]["test_human"]
+    k_h = round(worst * n_h)
+    p_exceed = float(binom.sf(k_h - 1, n_h, 0.01))
+    lmax = max(bl[L][k]["fpr"] for L in bl for k in zkeys)
+    tp, tf = det["regan_primary_conformal"]["tpr"], det["fdg_conformal"]["tpr"]
+    who = "both z-tests" if len({k for _, k in at if _ == dm}) == 2 else ("Regan's z" if at[0][1].startswith("regan") else "Fast-DetectGPT")
+    claims = {"q17: fitted human model ~ scoring model": abs(sm2["s"] - 1) < 0.05 and abs(sm2["c"] - 1) < 0.05,
+              "q17: primary loses to FDG (CI < 0)": comp["tpr_diff_ci95"][1] < 0,
+              "q17: z-tests <= 1.5% at every length": lmax <= 0.015,
+              "q17: worst held-out rate within sampling error of 1% (p > 0.05)": p_exceed > 0.05,
+              "q17: loglog still worse": Rq["human_model"]["link_comparison"]["LL2_minus_SM2"]["ci95"][0] > 0}
+    broken = [c for c, ok in claims.items() if not ok]
+    if broken:
+        raise SystemExit(f"q17 note is no longer supported by the data: {broken}")
+    return (f"A check with Qwen3-1.7B-Base gives the same fitted human model (s = {sm2['s']:.2f}, c = {sm2['c']:.2f}) "
+            f"and the same ordering of power: at 1% false positives the pre-specified Regan z detects {pc(tp)} of "
+            f"machine texts and Fast-DetectGPT {pc(tf)}. The z-tests flagged at most {pc(lmax)} of 64–256-token texts; "
+            f"in held-out domains the highest rate was {pc(worst, 2)} ({k_h} of {n_h} {dm} texts, for {who}), which a "
+            f"test with a true 1% rate reaches with probability {p_exceed:.2f}.")
 
 
 def Ri_abstract(Ri) -> str:

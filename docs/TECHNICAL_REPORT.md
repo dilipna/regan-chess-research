@@ -2,7 +2,7 @@
 
 # Human or machine? Engine-assistance detection in chess with statistics, human-behaviour models and an LLM, and what the LLM remembers
 
-**Dilip Nallamasa** · Technical report · 2026-12-25 ·
+**Dilip Nallamasa** · Technical report · 2026-12-26 ·
 Code, data and every number: [github.com/dilipna/regan-chess-research](https://github.com/dilipna/regan-chess-research) ·
 Interactive site: [chessassistlens.vercel.app](https://chessassistlens.vercel.app)
 
@@ -14,9 +14,10 @@ Interactive site: [chessassistlens.vercel.app](https://chessassistlens.vercel.ap
 > +0.0468, 95% CI [+0.0395, +0.0536]). The most important feature is *non-human* engine agreement. A general 8B language
 > model (Qwen3-8B-Base) is a much weaker model of human moves than a 79M chess-specific network, even with engine
 > evaluations in its prompt. Its likelihood ranks engine moves above human ones, so its "surprise" score separates
-> the classes in the wrong direction (ROC-AUC 0.325). To run the 8B model on a 4 GB laptop GPU we stream it
-> layer by layer and score all legal moves in one packed sequence with a tree attention mask; this matches separate
-> forward passes to 7.5 × 10⁻⁵ nats in float32. Finally, a memorization study over four Qwen3 sizes shows that verbatim recall
+> the classes in the wrong direction (ROC-AUC 0.341). To run the 8B model on a 4 GB laptop GPU we stream it
+> layer by layer and score all legal moves in one packed sequence with a tree attention mask; on the 0.6B model in
+> float32 this matches separate forward passes to 7.5 × 10⁻⁵ nats, and the 8B run differs from float32 by
+> 0.076 nats on average. Finally, a memorization study over four Qwen3 sizes shows that verbatim recall
 > of famous texts is *not* monotonic in scale: it rises to 94.8% at 4B and falls to 59.8% at
 > 8B, while never-published control texts stay near 40%.
 
@@ -113,17 +114,16 @@ On the full test split (frozen plan), Maia-3 79M predicts the human's move with 
 [56.0, 57.9] and top-3 accuracy 84.4%. As single-statistic detectors, R's z(top-1) reaches ROC-AUC
 0.785 [0.776, 0.793], against 0.689 for Maia-79M mean surprisal and 0.676 for Maia-5M.
 
-> **Interim.** The Qwen3-8B rows below use the test games scored so far; the run is resumable and this report is regenerated from the same scripts when it completes. Maia and the engine rule are evaluated on exactly the same positions, so every comparison in the table is paired.
 
-**Table 2.** Move prediction on the first 32 of 321 test source games in Lichess-id order (1,274 of 12,863 positions; ids are random, so this is a random subset of whole games). All rows use the same positions.
+**Table 2.** Move prediction on all 321 test source games (12,863 positions). All rows use the same positions.
 
 | Predictor | Top-1 [95% CI] | Top-3 | NLL (nats) | Mean rank | T1-event log-loss |
 |---|---|---:|---:|---:|---:|
-| Maia-3 79M | 58.2% | 85.2% | 1.227 | 2.1 | 0.393 |
-| Maia-3 5M | 57.0% | 83.4% | 1.289 | 2.2 | 0.413 |
-| "Human plays Stockfish's #1" | 38.5% [35.4, 41.3] | | | | |
-| R (event model only) | | | | | 0.592 |
-| **Qwen3-8B-Base** | **18.8%** [17.1, 20.2] | 40.7% | 3.056 | 8.6 | 0.982 |
+| Maia-3 79M | 56.9% | 84.4% | 1.280 | 2.2 | 0.422 |
+| Maia-3 5M | 55.5% | 82.5% | 1.350 | 2.4 | 0.441 |
+| "Human plays Stockfish's #1" | 39.3% [38.2, 40.4] | | | | |
+| R (event model only) | | | | | 0.588 |
+| **Qwen3-8B-Base** | **19.3%** [18.6, 19.9] | 42.3% | 2.970 | 8.1 | 0.976 |
 
 ![Held-out headline results](figures/heldout_headline.png)
 
@@ -131,20 +131,20 @@ On the full test split (frozen plan), Maia-3 79M predicts the human's move with 
 Whiskers are 95% source-game bootstrap intervals. The hybrid detector is evaluated on all 321 test games; the
 other bars use the Qwen-scored games of Table 2.*
 
-**The LLM is far behind, and behind a one-line rule.** Qwen3-8B's top-1 accuracy is 19.8 percentage
-points [16.5, 22.7] below the rule "the human plays Stockfish's first choice", even though that information is
+**The LLM is far behind, and behind a one-line rule.** Qwen3-8B's top-1 accuracy is 20.1 percentage
+points [19.0, 21.1] below the rule "the human plays Stockfish's first choice", even though that information is
 in its prompt. Its distributions are flat (mean normalized entropy 0.75, where 1 is uniform). List position
-explains little: Qwen picks the first-listed move in 7.0% of positions, against 4.5% by
+explains little: Qwen picks the first-listed move in 7.2% of positions, against 5.0% by
 chance.
 
 **Engine echo makes the LLM's surprise point the wrong way.** When the human played the engine's first move, Qwen
-ranks that move first 34.4% of the time. When the human played anything else, Qwen ranks the human's
-move first only 8.9% of the time, a ratio of 3.9×. For Maia-79M the rates are
-80.4% and 43.9%, a ratio of 1.8×. So Qwen mostly follows the engine lines in
+ranks that move first 33.3% of the time. When the human played anything else, Qwen ranks the human's
+move first only 10.2% of the time, a ratio of 3.3×. For Maia-79M the rates are
+79.2% and 42.3%, a ratio of 1.9×. So Qwen mostly follows the engine lines in
 its prompt, while Maia also predicts the moves humans choose instead. Substituting engine moves therefore *lowers*
-Qwen's surprise. Its mean-surprisal detector scores ROC-AUC 0.325 [0.294, 0.348], below chance, while R scores
-0.770 [0.746, 0.802] and Maia, which can tell when an engine move is one a human would not find, scores
-0.708 [0.663, 0.760] on the same 960 rows (paired difference Q − R: -0.445 [-0.493, -0.413]).
+Qwen's surprise. Its mean-surprisal detector scores ROC-AUC 0.341 [0.332, 0.350], below chance, while R scores
+0.785 [0.776, 0.793] and Maia, which can tell when an engine move is one a human would not find, scores
+0.689 [0.675, 0.704] on the same 9,680 rows (paired difference Q − R: -0.444 [-0.457, -0.430]).
 These diagnostics are exploratory and outside the frozen plan. The pre-registered direction "more surprising
 means more suspicious" is right for a model of humans and wrong for an engine-informed LLM. Flipping the sign after
 seeing test data would not be a valid result, so we report the frozen direction.
@@ -176,7 +176,7 @@ largest total-variation distance between move distributions, top-1 agreement and
 
 Check A shows the packing and masking are exact up to float32 rounding. C1–C3 show that the run's mixed-precision
 mode is closer to float32 on average than either pure-bf16 implementation (mean 0.076 vs 0.133 and
-0.142 nats), though not in every worst case. All three agree on the top move in at least 6 of 7 positions. The run averages about 2,400 positions per
+0.142 nats), though not in every worst case. All three agree on the top move in at least 6 of 7 positions. The run averages about 1,400 positions per
 hour on an RTX 3050 Ti Laptop GPU while the machine is in general use, and it can resume after interruption.
 
 ## 7 LatentLens: verbatim memorization across scale
@@ -329,7 +329,32 @@ Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B
 - **Link:** the loglog-linear link fits human word choice 0.097 nats per token worse than the softmax.
 - **When the scorer is not a model of people** (post hoc): with the instruction-tuned Qwen3-0.6B as the only scorer, Regan's fit gives s = 1.25, and Fast-DetectGPT's raw z on human text is centred at -7.1. Recalibrated on human texts it holds 1% in-domain but flags up to 28.9% of human texts in a held-out domain or at 64 tokens; Regan's fitted, standardised z stays at or below 1.2% everywhere.
 
-## 10 Limitations
+## 10 Is thinking bad for you? Decision quality and time
+
+Regan's seminar asks "What is the relationship between the quality of decisions and the time to make them, both time
+available and time consumed?", and his 2024 colloquium reports that quick moves have far higher intrinsic performance
+ratings than long thinks ("Thinking Is Bad For You"). We tested this on the 12,863 held-out positions of
+Section 8, with the clock time of every move and the per-band human models (Regan's loglog-linear link) fitted on the
+training games there ([paper draft](paper/thinking_time.md)). The outcome is the best-move rate minus the model's
+projection for that position and rating; the analysis plan was fixed in `experiments/36_thinking_time.py` before it
+was run.
+
+- **The finding replicates:** moves made in under 2 seconds found the best move 59.7% of the time against
+  49.1% projected; moves made after 30–60 seconds, 27.3% against 38.8%.
+- **Measured difficulty does not explain it:** with controls for the model's expected loss, a utility-only entropy,
+  time left and rating, each doubling of the time spent changes the difference by -4.51 points
+  (95% CI -5.14 to -3.94), and the controls explain 5% of the slope. The shortfall after 30 seconds or more
+  appears in every entropy tertile, and within players (post hoc: -5.32 points per doubling).
+- **Time available:** under a minute left did not detectably lower the best-move rate (-1.9 points,
+  95% CI -7.9 to +3.2), but players short of time lost more value than projected.
+- **Difficulty that shows only at depth (follow-up):** with every move valued at depths 1–12, long thinks go
+  disproportionately to positions where a shallow search misjudges the best move (traps: 27% of
+  positions for moves under 5 s, 45% for 30 s or more); this explains 18% of the slope
+  (95% CI +0.68 to +0.99 for the change), and the rest remains.
+
+![Thinking time](figures/thinking_time.png)
+
+## 11 Limitations
 
 - R is a reconstruction of Regan's method from public sources and was not compared with his analyzer.
 - Positives are synthetic substitutions evaluated in the original positions, not real cheating, and the clean games
@@ -343,14 +368,17 @@ Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B
   in-person classical games his model is trained on.
 - The text detector uses one small scoring model (Qwen3-0.6B), four of RAID's eight domains, RAID's 2023
   generators and no adversarial attacks or paraphrasing.
+- The thinking-time study is observational, uses online rapid games and one search depth, and has few long thinks
+  (383 moves of a minute or more).
 - No score in this project is evidence that any real player cheated, or that any real text was machine-written.
 
-## 11 Reproducibility
+## 12 Reproducibility
 
 Every number above is generated: this report is rendered from a template by
 [`scripts/report/build_report.py`](../scripts/report/build_report.py), which reads only the JSON/CSV artifacts and
 fails on any unresolved value. The artifacts record model and engine revisions, the prompt hash, generator scripts
-and SHA-256 hashes. The pipeline is `experiments/01`–`28` (Phase 1) and `scripts/latentlens/` (Phase 2). Tests cover
+and SHA-256 hashes. The pipeline is `experiments/01`–`28` (Phase 1), `experiments/29`–`37` (the three studies built on Regan's
+model) and `scripts/latentlens/` (Phase 2). Tests cover
 split leakage, the substitution generator, scorer equivalence and the streaming loader, and CI runs on every push.
 
 ## References

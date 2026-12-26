@@ -13,8 +13,9 @@ Interactive site: [chessassistlens.vercel.app](https://chessassistlens.vercel.ap
 > model (Qwen3-8B-Base) is a much weaker model of human moves than a 79M chess-specific network, even with engine
 > evaluations in its prompt. Its likelihood ranks engine moves above human ones, so its "surprise" score separates
 > the classes in the wrong direction (ROC-AUC {{q_t2_Q}}). To run the 8B model on a 4 GB laptop GPU we stream it
-> layer by layer and score all legal moves in one packed sequence with a tree attention mask; this matches separate
-> forward passes to {{v_A_max_pretty}} nats in float32. Finally, a memorization study over four Qwen3 sizes shows that verbatim recall
+> layer by layer and score all legal moves in one packed sequence with a tree attention mask; on the 0.6B model in
+> float32 this matches separate forward passes to {{v_A_max_pretty}} nats, and the 8B run differs from float32 by
+> {{v_C3_mean}} nats on average. Finally, a memorization study over four Qwen3 sizes shows that verbatim recall
 > of famous texts is *not* monotonic in scale: it rises to {{mem_4_famous}} at 4B and falls to {{mem_8_famous}} at
 > 8B, while never-published control texts stay near 40%.
 
@@ -326,7 +327,32 @@ Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B
 - **Link:** the loglog-linear link fits human word choice {{td_ll2_sm2}} nats per token worse than the softmax.
 {{td_instruct_report}}
 
-## 10 Limitations
+## 10 Is thinking bad for you? Decision quality and time
+
+Regan's seminar asks "What is the relationship between the quality of decisions and the time to make them, both time
+available and time consumed?", and his 2024 colloquium reports that quick moves have far higher intrinsic performance
+ratings than long thinks ("Thinking Is Bad For You"). We tested this on the {{tt_n_pos}} held-out positions of
+Section 8, with the clock time of every move and the per-band human models (Regan's loglog-linear link) fitted on the
+training games there ([paper draft](paper/thinking_time.md)). The outcome is the best-move rate minus the model's
+projection for that position and rating; the analysis plan was fixed in `experiments/36_thinking_time.py` before it
+was run.
+
+- **The finding replicates:** moves made in under 2 seconds found the best move {{tt_fast_act}}% of the time against
+  {{tt_fast_proj}}% projected; moves made after 30–60 seconds, {{tt_slow_act}}% against {{tt_slow_proj}}%.
+- **Measured difficulty does not explain it:** with controls for the model's expected loss, a utility-only entropy,
+  time left and rating, each doubling of the time spent changes the difference by {{tt_slope}} points
+  ({{tt_slope_ci}}), and the controls explain {{tt_explained}} of the slope. The shortfall after 30 seconds or more
+  appears in every entropy tertile, and within players (post hoc: {{tt_slope_within}} points per doubling).
+- **Time available:** under a minute left did not detectably lower the best-move rate ({{tt_h2}} points,
+  {{tt_h2_ci}}), but players short of time lost more value than projected.
+- **Difficulty that shows only at depth (follow-up):** with every move valued at depths 1–12, long thinks go
+  disproportionately to positions where a shallow search misjudges the best move (traps: {{dp_trap_fast}} of
+  positions for moves under 5 s, {{dp_trap_slow}} for 30 s or more); this explains {{dp_share}} of the slope
+  ({{dp_delta_ci}} for the change), and the rest remains.
+
+![Thinking time](figures/thinking_time.png)
+
+## 11 Limitations
 
 - R is a reconstruction of Regan's method from public sources and was not compared with his analyzer.
 - Positives are synthetic substitutions evaluated in the original positions, not real cheating, and the clean games
@@ -340,14 +366,17 @@ Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B
   in-person classical games his model is trained on.
 - The text detector uses one small scoring model (Qwen3-0.6B), four of RAID's eight domains, RAID's 2023
   generators and no adversarial attacks or paraphrasing.
+- The thinking-time study is observational, uses online rapid games and one search depth, and has few long thinks
+  ({{tt_n_long}} moves of a minute or more).
 - No score in this project is evidence that any real player cheated, or that any real text was machine-written.
 
-## 11 Reproducibility
+## 12 Reproducibility
 
 Every number above is generated: this report is rendered from a template by
 [`scripts/report/build_report.py`](../scripts/report/build_report.py), which reads only the JSON/CSV artifacts and
 fails on any unresolved value. The artifacts record model and engine revisions, the prompt hash, generator scripts
-and SHA-256 hashes. The pipeline is `experiments/01`–`28` (Phase 1) and `scripts/latentlens/` (Phase 2). Tests cover
+and SHA-256 hashes. The pipeline is `experiments/01`–`28` (Phase 1), `experiments/29`–`37` (the three studies built on Regan's
+model) and `scripts/latentlens/` (Phase 2). Tests cover
 split leakage, the substitution generator, scorer equivalence and the streaming loader, and CI runs on every push.
 
 ## References

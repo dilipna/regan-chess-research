@@ -4,8 +4,8 @@
 
 *Draft{{td_status}} for review by Prof. Kenneth W. Regan. Authorship, affiliation and acknowledgments are to be agreed
 with him before any submission. Every number below is generated from the result artifacts
-(`data/artifacts/textdet_q06.json`, `data/artifacts/textdet_q06i.json`); the build stops if a claim in the text is no
-longer supported by them.*
+(`data/artifacts/textdet_q06.json`, `textdet_q06i.json` and `textdet_q17.json`); the build stops if a claim in the
+text is no longer supported by them.*
 
 ## Abstract
 
