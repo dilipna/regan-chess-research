@@ -1,6 +1,6 @@
 # ChessAssistLens — continue-session handoff
 
-_Written 2026-10-07. Read this first, then `docs/STATUS.md`. Project root: `C:\Users\Dilip\OneDrive\Pictures\chess_llm`._
+_Written 2026-10-07. Read this first, then `docs/STATUS.md`. Project root: `C:\Users\user\OneDrive\Pictures\chess_llm`._
 
 ## 1. What the project is now
 Final restructuring for a demo to Professor Kenneth W. Regan (University at Buffalo). Question: how do a **statistical
@@ -93,7 +93,7 @@ frozen/fitted models; multiple comparisons without correction; Regan-inspired mo
 ## 8. Prompt to start the next session
 Paste this:
 
-> Continue the ChessAssistLens project in `C:\Users\Dilip\OneDrive\Pictures\chess_llm`. First read `docs/CONTINUE_SESSION.md`
+> Continue the ChessAssistLens project in `C:\Users\user\OneDrive\Pictures\chess_llm`. First read `docs/CONTINUE_SESSION.md`
 > and `docs/STATUS.md`, and the memory files for this project. Do not change any validated A/B/C/D numbers or existing
 > artifacts. The site (https://chessassistlens.vercel.app) currently shows Regan-inspired reconstruction vs Maia-3 79M, with
 > Qwen3-8B-Base as the "next experiment" (not yet run). [Choose one:] (A) I have added a payment card to Modal with a spending
