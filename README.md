@@ -19,7 +19,7 @@ model to see when it recites from memory. Everything runs on one laptop with a 4
 | Question | Answer | Measured on |
 |---|---|---|
 | Does knowing how *people* play help catch hidden engine moves? | **Yes.** ROC-AUC rises from 0.826 to **0.873** when a model of human play joins the engine statistics | 321 games by players the detector never saw |
-| Shown a human's move and the engine's favourite, can a model pick the human's? | A chess model with 79M parameters: **64.1%**. Qwen3-8B, about 100 times larger: **29.7%**, worse than a coin flip: it usually prefers the engine's move, which its prompt lists with an evaluation | 7,804 positions (exploratory) |
+| Shown a human's move and the engine's favourite, can a model pick the human's? | A chess model with 79M parameters: **64.1%**. Qwen3-8B, about 100 times larger: **29.7%**, worse than a coin flip: it sides with the engine, whose evaluations are in its prompt. Without them it is a coin flip (49.7%, 40 games) | 7,804 positions (exploratory) |
 | Can a chess-cheating test flag AI-written text? | **Yes, with a trade-off.** Set to 1% false alarms, it stayed at or below **1.3%** on new kinds of text and shorter ones, where recalibrated Fast-DetectGPT reached 28.9%. It also catches less AI text: 37.7% against 47.1% | 1,600 human and 2,648 machine texts, instruction-tuned scoring model |
 | Do longer thinks go with better moves? | **No.** Moves made in under 2 seconds found the best move 10.7 points more often than expected for the player's rating; 30 to 60 second thinks, 11.5 points less. The difficulty I could measure explains 18% of the pattern | 12,863 online moves with clock times |
 | Do bigger language models recite more? | **Not always.** Qwen3's recall of famous books climbs to 94.8% at 4B parameters, then drops to **59.8%** at 8B | 8 public-domain sources, 4 model sizes |
@@ -37,7 +37,8 @@ Confidence intervals, controls and the less flattering results are in [All findi
   plan's SHA-256 is written into every result file ([`three_model_plan.py`](experiments/three_model_plan.py)).
 - **Honest uncertainty.** All intervals are *paired* cluster bootstraps over source games, because moves within a
   game are not independent. Low-FPR operating points use thresholds fixed on validation.
-- **Controls, not just scores.** A trivial engine-move predictor, a never-published control text for memorization, and same-book/same-author "mid-book" passages that separate *seen* from *popular*.
+- **Controls, not just scores.** A trivial engine-move predictor, Qwen's prompt with the engine lines removed, a never-published
+  control text for memorization, and same-book/same-author "mid-book" passages that separate *seen* from *popular*.
 - **Provenance.** Pinned model commits, engine binary hash, prompt hash, SHA-256 of every artifact
   ([`provenance.json`](data/artifacts/provenance.json)). Figures, the technical report and the results tables here are
   generated from the artifacts; a missing value is an error, not a blank.
@@ -56,7 +57,7 @@ Confidence intervals, controls and the less flattering results are in [All findi
   layer hooks, so no per-layer hidden states are stored ([`run_memorization_scaling.py`](scripts/latentlens/run_memorization_scaling.py)).
 - **Statistical model.** Logistic difficulty model + Elo × difficulty projection table with variance-inflated z-scores
   ([`projection.py`](services/analyzer/models/projection.py)); XGBoost detectors with SHAP explanations.
-- **Full stack.** Numbered Python pipeline (`experiments/01`–`41`), pytest suite, Next.js 16 / TypeScript site that reads
+- **Full stack.** Numbered Python pipeline (`experiments/01`–`42`), pytest suite, Next.js 16 / TypeScript site that reads
   only the generated artifacts, CI on every push.
 - **Crash-safe GPU jobs.** Hidden-state extraction saves checkpoints and resumes after an interruption
   ([contract](docs/extraction-resume-contract.md), [tests](tests/cpu_verify)).
@@ -72,7 +73,7 @@ Confidence intervals, controls and the less flattering results are in [All findi
 | 1 | **Human-behaviour features add detection power beyond engine statistics.** Adding Maia-3 features to a Stockfish-feature detector raises held-out ROC-AUC from 0.826 to 0.873. | ΔAUC **+0.0468 [+0.0395, +0.0536]**, paired source-game cluster bootstrap (2,000 resamples, 321 test games) |
 | 2 | **The strongest single signal is *non-human* engine agreement:** matching the engine in positions where Maia predicts a human would play something else. | Top global SHAP feature of the full detector (AUC 0.880 [0.873, 0.887]) |
 | 3 | **A general 8B LLM predicts human moves far worse than a 79M chess model**, and worse than the trivial rule "the human plays Stockfish's top move", even with Stockfish's evaluations in its prompt. | Held-out top-1 accuracy: Maia-3 79M 56.9%, engine rule 39.3%, Qwen3-8B 19.3% [18.6, 19.9] |
-| 4 | **The LLM's likelihood points the wrong way for detection.** Qwen3-8B follows the engine lines in its prompt, so engine-substituted moves look *less* surprising to it than human ones and its pre-registered surprise score is below chance. | Task-2 ROC-AUC: Qwen 0.341 [0.332, 0.350], Regan-style z 0.785, Maia 0.689 |
+| 4 | **The LLM's likelihood points the wrong way for detection.** Qwen3-8B follows the engine lines in its prompt, so engine-substituted moves look *less* surprising to it than human ones and its pre-registered surprise score is below chance. Removing those lines cuts its agreement with the engine's first choice from 29.4% to 6.3% (40 games; [control](experiments/42_position_only_control.py)). | Task-2 ROC-AUC: Qwen 0.341 [0.332, 0.350], Regan-style z 0.785, Maia 0.689 |
 | 5 | **Verbatim recall is not monotonic in model size.** Top-1 recall of famous openings rises from 70.8% (0.6B) to 86.9% (1.7B) and 94.8% (4B), then *falls* to 59.8% at 8B. Never-published text in the same style stays between 38.7% and 44.7% for every size, so the famous-minus-new gap is +0.32, +0.45, +0.50, +0.21. | 8 public-domain sources × 3 tiers (famous / mid-book / new), 4 sizes, bootstrap over sources ([summary](results/latentlens/memorization/summary.json)). The 8B drop survives an independent implementation (0.007–0.064 nats/token apart), a float32 and batch-size-1 spot check, and SHA-256 verification of the weights against the Hub |
 | 6 | **Regan's loglog-linear link vs softmax: equal fit, better best-move calibration.** At equal parameter counts, the two links predict held-out human moves equally well, but the loglog link reproduces how often players find the best move, one of the two statistics Regan's tests use, while over-predicting large blunders. Softmax reproduces the other statistic, average error, better. | Held-out ΔNLL +0.006 [-0.003, +0.014]; best-move observed ÷ predicted 0.99 vs 0.93 for softmax ([experiment](experiments/30_loglog_vs_softmax.py)) |
 | 7 | **Regan's model gives a frequentist AI-text detector whose 1% threshold survives a change of population.** Fast-DetectGPT is the special case in which the scoring model stands in for human writers; for a base model that is right (fitted s = 1.02, c = 1.01). For an instruction-tuned scorer it is not (s = 1.25): recalibrated Fast-DetectGPT then flagged up to 28.9% of human texts in a held-out domain or at 64 tokens, while Regan's fitted per-token human model stayed at or below 1.3%. His engine-match statistic does not transfer: the pre-specified combined test detects fewer machine texts than Fast-DetectGPT. | RAID, 1,600 human + 2,648 machine test texts; base scorer at 1% false positives: Regan z 39.8%, Fast-DetectGPT 51.3%, Binoculars 55.1%; [paper draft](docs/paper/textdet.md) |
@@ -135,6 +136,11 @@ python experiments/36_thinking_time.py && python experiments/37_figures_thinking
 
 # "Can you spot the human?" (two-choice test and the game's positions) and the home page numbers
 python experiments/40_spot_the_human.py && python experiments/41_export_home.py
+
+# control: Qwen's prompt without the engine lines, on 40 test games (about 40 minutes on the laptop GPU)
+.venv-qwen/Scripts/python experiments/25_qwen_streamed_score.py --condition position_only --chunk 64 --keep-on-device \
+    --limit 1510 --out data/interim/qwen_position_only_sample/test.jsonl
+python experiments/42_position_only_control.py
 
 # recheck Maia-3's saved scores and confidence intervals (CPU only)
 pip install -r requirements-cpu-verify.txt

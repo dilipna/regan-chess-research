@@ -47,3 +47,11 @@ def test_choice_score_and_cluster_interval():
 ])
 def test_moves_in_words(fen, uci, words):
     assert _load("40_spot_the_human").in_words(chess.Board(fen), uci) == words
+
+
+def test_control_on_the_home_page_matches_its_result_file():
+    home = json.loads((ROOT / "apps" / "web" / "public" / "data" / "home.json").read_text(encoding="utf-8"))["control"]
+    src = json.loads((ROOT / "data" / "artifacts" / "position_only_control.json").read_text(encoding="utf-8"))
+    assert home["human_without"] == src["top_move_is_human"]["position_only"]["value"]
+    assert home["random"] == src["reference_random_top"]
+    assert home["games"] == src["sample"]["games"] == 40

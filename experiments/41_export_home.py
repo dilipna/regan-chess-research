@@ -22,7 +22,7 @@ def build() -> dict:
     metrics, spot = load(ART / "metrics.json"), load(ART / "spot_the_human.json")
     paired, qwen = load(ART / "paired_bootstrap.json"), load(ART / "qwen_heldout_results.json")
     tt, td, mem = load(ART / "thinking_time.json"), load(ART / "textdet_q06i.json"), load(MEM)
-    depth = load(ART / "thinking_depth.json")
+    depth, control = load(ART / "thinking_depth.json"), load(ART / "position_only_control.json")
     assert qwen["status"] == "complete"
 
     exp = metrics["experiments"]
@@ -51,6 +51,10 @@ def build() -> dict:
             "engine_rule": qwen["task1_exploratory_engine_diagnostics"]["engine_first_line_as_move_predictor"]["top1_accuracy"],
         },
         "spot": {"positions": spot["pool"]["positions"], "maia": spot["models"]["M"]["accuracy"], "qwen": spot["models"]["Q"]["accuracy"]},
+        "control": {
+            "games": control["sample"]["games"], "human_without": control["top_move_is_human"]["position_only"]["value"],
+            "human_with": control["top_move_is_human"]["with_lines"]["value"], "random": control["reference_random_top"],
+        },
         "thinking": {
             "positions": tt["data"]["positions"], "share_explained": depth["share_of_h1_slope_explained"],
             "bins": [{"label": lab, "n": int(spent[lab]["n"]), "diff": est[f"spent{i}_ev"]["value"], "ci95": est[f"spent{i}_ev"]["ci95"]}

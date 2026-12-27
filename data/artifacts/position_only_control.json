@@ -1,0 +1,92 @@
+{
+ "generator": "experiments/42_position_only_control.py",
+ "generated_utc": "2026-12-27T02:24:10Z",
+ "status": "exploratory; analysis fixed before scoring",
+ "sample": {
+  "games": 40,
+  "positions": 1510,
+  "rule": "first test games in Lichess-id order, whole games"
+ },
+ "bootstrap": {
+  "n": 2000,
+  "seed": 20261226,
+  "cluster": "source game",
+  "paired": true
+ },
+ "top_move_is_engine_first": {
+  "n": 1510,
+  "games": 40,
+  "with_lines": {
+   "value": 0.29403973509933773,
+   "ci95": [
+    0.2742259301560968,
+    0.31188406748693936
+   ]
+  },
+  "position_only": {
+   "value": 0.06291390728476821,
+   "ci95": [
+    0.047884906387458175,
+    0.07668840387812449
+   ]
+  },
+  "with_minus_without": {
+   "value": 0.23112582781456953,
+   "ci95": [
+    0.21063784689095044,
+    0.2513766593203834
+   ]
+  }
+ },
+ "top_move_is_human": {
+  "n": 1510,
+  "games": 40,
+  "with_lines": {
+   "value": 0.1814569536423841,
+   "ci95": [
+    0.16654483617899715,
+    0.19670064218415528
+   ]
+  },
+  "position_only": {
+   "value": 0.06754966887417219,
+   "ci95": [
+    0.05284689205442757,
+    0.08311550563536481
+   ]
+  },
+  "with_minus_without": {
+   "value": 0.11390728476821191,
+   "ci95": [
+    0.0938919281065506,
+    0.1341942114912041
+   ]
+  }
+ },
+ "two_choice_picks_human": {
+  "n": 944,
+  "games": 40,
+  "with_lines": {
+   "value": 0.2838983050847458,
+   "ci95": [
+    0.2631996706463565,
+    0.30392352941176465
+   ]
+  },
+  "position_only": {
+   "value": 0.4968220338983051,
+   "ci95": [
+    0.46519028241858823,
+    0.528323506289308
+   ]
+  },
+  "with_minus_without": {
+   "value": -0.2129237288135593,
+   "ci95": [
+    -0.24467353199747566,
+    -0.18001293934575968
+   ]
+  }
+ },
+ "reference_random_top": 0.04493467104708717
+}

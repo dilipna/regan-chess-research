@@ -18,6 +18,7 @@ interface Ci { ci95: [number, number] }
 interface HomeData {
   detection: { games: number; bars: ({ key: string; label: string; auc: number } & Ci)[] };
   prediction: { positions: number; maia: number; qwen: number; engine_rule: number };
+  control: { games: number; human_with: number; human_without: number; random: number };
   thinking: { positions: number; share_explained: number; bins: ({ label: string; n: number; diff: number } & Ci)[] };
   text: { human_docs: number; ours: Detector; fast_detectgpt: Detector };
   memory: { model: string; famous: number; new: number }[];
@@ -47,7 +48,7 @@ function Finding({ area, title, children, chart, href, link }: {
 export default async function Home() {
   const d = await preload([HOME, SPOT]);
   const h = d[HOME] as HomeData, spot = d[SPOT] as SpotData;
-  const { detection, prediction, text, thinking, memory } = h;
+  const { detection, prediction, control, text, thinking, memory } = h;
   const [engineOnly, withHuman] = detection.bars;
   const range = (c: Ci, f: (x: number) => string) => `95% interval ${f(c.ci95[0])} to ${f(c.ci95[1])}`;
   return (
@@ -85,7 +86,8 @@ export default async function Home() {
                 { label: "Qwen3-8B, a language model (8 billion)", value: prediction.qwen, text: pct(prediction.qwen), main: true },
               ]} />}>
             The language model is about 100 times larger than the chess model and saw the engine&apos;s evaluations in its prompt. It still did worse than a rule that
-            ignores the player and always names the engine&apos;s favourite move.
+            ignores the player and always names the engine&apos;s favourite move. With the evaluations removed, on {control.games} of the games, it named the human&apos;s
+            move {pct(control.human_without, 1)} of the time. Picking a legal move at random gets {pct(control.random, 1)}.
           </Finding>
 
           <Finding area="AI-written text" title="A detector whose false alarms stay close to the promised rate"

@@ -147,6 +147,21 @@ These diagnostics are exploratory and outside the frozen plan. The pre-registere
 means more suspicious" is right for a model of humans and wrong for an engine-informed LLM. Flipping the sign after
 seeing test data would not be a valid result, so we report the frozen direction.
 
+**Control: the same prompt without the engine lines.** To test whether the lines cause the echo, we removed them and
+rescored the first {{po_games}} test games ({{po_n}} positions). The analysis was committed before scoring; it is exploratory and
+outside the frozen plan ([experiment](../experiments/42_position_only_control.py)).
+
+| Qwen3-8B on the same positions | With engine lines | Without | Difference (points) |
+|---|---|---|---|
+| Top move is Stockfish's first choice | {{po_eng_with}} {{po_eng_with_ci}} | {{po_eng_without}} {{po_eng_without_ci}} | {{po_eng_d}} {{po_eng_d_ci}} |
+| Top move is the human's move | {{po_hum_with}} {{po_hum_with_ci}} | {{po_hum_without}} {{po_hum_without_ci}} | {{po_hum_d}} {{po_hum_d_ci}} |
+| Prefers the human's move to the engine's, where they differ ({{po_two_n}} positions) | {{po_two_with}} {{po_two_with_ci}} | {{po_two_without}} {{po_two_without_ci}} | {{po_two_d}} {{po_two_d_ci}} |
+
+The lines cause most of the agreement with the engine. They also supply most of Qwen's accuracy: without them it names the
+human's move {{po_hum_without}} of the time, against {{po_random}} for a random legal move, and its choice between the human's move
+and the engine's is not distinguishable from a coin flip. We did not rescore the substituted games, so this does not measure how the
+surprise detector would behave without the lines.
+
 ## 6 Running and verifying Qwen3-8B on a 4 GB GPU
 
 The bf16 weights take 16 GB and the GPU has 4 GB, so the scorer ([`packed.py`](../services/analyzer/qwen/packed.py))
@@ -358,7 +373,8 @@ was run.
 - Positives are synthetic substitutions evaluated in the original positions, not real cheating, and the clean games
   are presumed human.
 - The data are online rapid and classical games only.
-- The Qwen evaluation uses one model, one prompt format and one scoring rule. Its mixed-precision log-probabilities
+- The full Qwen evaluation uses one model, one prompt format and one scoring rule; the prompt without engine lines was
+  scored on {{po_games}} of the {{pb_clusters}} test games. Its mixed-precision log-probabilities
   differ from float32 by {{v_C3_mean}} nats on average.
 - The memorization study covers one model family, {{mem_n_sources}} sources and one context condition (the start of a
   document).

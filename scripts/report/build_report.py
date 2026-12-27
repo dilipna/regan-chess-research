@@ -119,6 +119,21 @@ def values() -> dict[str, str]:
     V["home_share"] = pct(home["thinking"]["share_explained"], 0)
     V["home_think_n"] = f"{home['thinking']['positions']:,}"
 
+    # ---- position-only control: the same positions with the engine lines removed from Qwen's prompt (experiments/42)
+    po = load(ART / "position_only_control.json")
+    V["po_games"], V["po_n"] = str(po["sample"]["games"]), f"{po['sample']['positions']:,}"
+    V["po_random"] = pct(po["reference_random_top"])
+    for tag, key in (("eng", "top_move_is_engine_first"), ("hum", "top_move_is_human"), ("two", "two_choice_picks_human")):
+        for side, c in (("with", "with_lines"), ("without", "position_only")):
+            V[f"po_{tag}_{side}"], V[f"po_{tag}_{side}_ci"] = pct(po[key][c]["value"]), cip(po[key][c]["ci95"])
+        d = po[key]["with_minus_without"]
+        V[f"po_{tag}_d"] = signed(100 * d["value"], 1)
+        V[f"po_{tag}_d_ci"] = cis([100 * x for x in d["ci95"]], 1)
+    V["po_two_n"] = f"{po['two_choice_picks_human']['n']:,}"
+    lo, hi = po["two_choice_picks_human"]["position_only"]["ci95"]
+    if not (po["top_move_is_engine_first"]["with_minus_without"]["ci95"][0] > 0 and lo < 0.5 < hi):
+        raise SystemExit("the position-only control no longer supports the text in the report; rewrite it")
+
     pb = load(ART / "paired_bootstrap.json")
     V["pb_n_boot"] = f"{pb['n_boot']:,}"
     V["pb_clusters"] = str(pb["n_clusters"])

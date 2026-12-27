@@ -149,6 +149,21 @@ These diagnostics are exploratory and outside the frozen plan. The pre-registere
 means more suspicious" is right for a model of humans and wrong for an engine-informed LLM. Flipping the sign after
 seeing test data would not be a valid result, so we report the frozen direction.
 
+**Control: the same prompt without the engine lines.** To test whether the lines cause the echo, we removed them and
+rescored the first 40 test games (1,510 positions). The analysis was committed before scoring; it is exploratory and
+outside the frozen plan ([experiment](../experiments/42_position_only_control.py)).
+
+| Qwen3-8B on the same positions | With engine lines | Without | Difference (points) |
+|---|---|---|---|
+| Top move is Stockfish's first choice | 29.4% [27.4, 31.2] | 6.3% [4.8, 7.7] | +23.1 [+21.1, +25.1] |
+| Top move is the human's move | 18.1% [16.7, 19.7] | 6.8% [5.3, 8.3] | +11.4 [+9.4, +13.4] |
+| Prefers the human's move to the engine's, where they differ (944 positions) | 28.4% [26.3, 30.4] | 49.7% [46.5, 52.8] | -21.3 [-24.5, -18.0] |
+
+The lines cause most of the agreement with the engine. They also supply most of Qwen's accuracy: without them it names the
+human's move 6.8% of the time, against 4.5% for a random legal move, and its choice between the human's move
+and the engine's is not distinguishable from a coin flip. We did not rescore the substituted games, so this does not measure how the
+surprise detector would behave without the lines.
+
 ## 6 Running and verifying Qwen3-8B on a 4 GB GPU
 
 The bf16 weights take 16 GB and the GPU has 4 GB, so the scorer ([`packed.py`](../services/analyzer/qwen/packed.py))
@@ -360,7 +375,8 @@ was run.
 - Positives are synthetic substitutions evaluated in the original positions, not real cheating, and the clean games
   are presumed human.
 - The data are online rapid and classical games only.
-- The Qwen evaluation uses one model, one prompt format and one scoring rule. Its mixed-precision log-probabilities
+- The full Qwen evaluation uses one model, one prompt format and one scoring rule; the prompt without engine lines was
+  scored on 40 of the 321 test games. Its mixed-precision log-probabilities
   differ from float32 by 0.076 nats on average.
 - The memorization study covers one model family, 8 sources and one context condition (the start of a
   document).
