@@ -47,10 +47,12 @@ def test_artifact_has_no_qwen_values_while_pending():
     if not p.exists():
         pytest.skip("not exported")
     d = json.loads(p.read_text())
-    # Qwen values may appear only when real scores exist. The scores file can exist while the resumable run is still
-    # partial; the exporter (experiments/20) stays "pending" until every pool position is scored.
+    # Qwen values may appear only once the held-out run is finished. The raw scores are not committed, so the evidence
+    # checked here is the committed evaluation, which must be complete and cover every test position.
     if d["qwen"]["status"] == "ok":
-        assert (config.INTERIM / "qwen" / "regan_aligned" / "test.jsonl").exists()
+        held = json.loads((config.ARTIFACTS / "qwen_heldout_results.json").read_text(encoding="utf-8"))
+        assert held["status"] == "complete"
+        assert held["coverage"]["positions"] == held["coverage"]["positions_total"] == 12863
     else:
         for e in d["examples"]:
             if e["position"]:
