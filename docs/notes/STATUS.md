@@ -6,7 +6,7 @@ _Last updated: 2026-10-07 (research-demo pass)_
 - Every Qwen status statement on every page now distinguishes the pending HELD-OUT run from the 7 locally scored demo positions.
 - Methods page opens with "MoveLens in one minute"; downloads now include movelens_demo.json, regan_checks.json and the raw local Qwen scores (qwen_local_scores.json).
 - Nav adds Game and Checks; chessboard favicon (old favicon.ico backed up to the session scratchpad); README reproduce steps include scripts 22–24.
-- `docs/STUDY_GUIDE.md`: what to learn in order + expected questions with answers.
+- `docs/notes/STUDY_GUIDE.md`: what to learn in order + expected questions with answers.
 - Verified: pytest 44 passed + 4 skipped; Qwen venv 14/14; vitest 33/33; tsc + eslint clean; build OK; production: 11 routes x 2 widths, 0 console errors, no overflow; demo and all 3 examples clicked through.
 
 ## 2026-10-07 MoveLens: statistician's additions + chess-book design
@@ -53,7 +53,7 @@ a payment method on the Modal account.
 
 Added later on 2026-10-05: Results show the pre-registered secondary score (excess surprisal: Maia-3 79M AUC 0.715, 5M 0.698) and
 a Maia-3 79M vs 5M finding; `docs/THREE_MODEL_RESULTS.md` generated from the result files (`19_three_model_results_md.py`);
-`docs/DEMO_SCRIPT.md` (5–6 min professor walkthrough); provenance refreshed. Checks: pytest 36 passed + 4 skipped, Qwen venv
+`docs/notes/DEMO_SCRIPT.md` (5–6 min professor walkthrough); provenance refreshed. Checks: pytest 36 passed + 4 skipped, Qwen venv
 14/14, vitest 15/15, tsc + eslint clean, build OK, production verified (0 console errors, no overflow at 375/1366 px).
 
 Pending (Qwen, when resumed):

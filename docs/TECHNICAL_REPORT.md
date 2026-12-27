@@ -327,7 +327,7 @@ Qwen3-0.6B-Base (Binoculars and the two-model Fast-DetectGPT also use Qwen3-0.6B
   Fast-DetectGPT 51.3%, Binoculars 55.1%. Regan's engine-match statistic costs power in text
   (average-gap z alone: 48.6%, post hoc).
 - **Link:** the loglog-linear link fits human word choice 0.097 nats per token worse than the softmax.
-- **When the scorer is not a model of people** (post hoc): with the instruction-tuned Qwen3-0.6B as the only scorer, Regan's fit gives s = 1.25, and Fast-DetectGPT's raw z on human text is centred at -7.1. Recalibrated on human texts it holds 1% in-domain but flags up to 28.9% of human texts in a held-out domain or at 64 tokens; Regan's fitted, standardised z stays at or below 1.2% everywhere.
+- **When the scorer is not a model of people** (post hoc): with the instruction-tuned Qwen3-0.6B as the only scorer, Regan's fit gives s = 1.25, and Fast-DetectGPT's raw z on human text is centred at -7.1. Recalibrated on human texts it holds 1% in-domain but flags up to 28.9% of human texts in a held-out domain or at 64 tokens; Regan's fitted, standardised z stays at or below 1.3% everywhere.
 
 ## 10 Is thinking bad for you? Decision quality and time
 

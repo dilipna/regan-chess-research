@@ -20,7 +20,7 @@ scoring language model's log-probability gaps become value losses, and Regan's t
 text only, becomes a model of human word choice; a document is flagged when its top-1 match rate and average gap
 are improbably machine-like. We show that the analytic criterion of Fast-DetectGPT is exactly the average-gap half of this
 test with the human model replaced by the language model itself (s = c = 1). On 1,600 held-out human and
-2,648 paired machine texts from RAID (four domains, eleven generators), the fitted human model is almost exactly the base scoring model (s = 1.02, c = 1.01), which is why Fast-DetectGPT's nominal thresholds hold. The z-tests kept false positives at or below 1.0% in domains left out of calibration and at or below 1.2% on texts as short as 64 tokens. Under the same shifts, thresholds for Binoculars, LRR and log-rank flagged up to 11.6% of human texts, and the two-model Fast-DetectGPT's nominal 1% threshold flagged 12.6%. Two parts of Regan's chess model do not carry over. The pre-specified combined test, which adds his engine-match statistic, detects fewer machine texts than Fast-DetectGPT (39.8% vs 51.3% at 1% false positives), and his loglog-linear link fits human word choice 0.097 nats per token worse than the softmax. With an instruction-tuned scorer, which is not calibrated to human writing (fitted s = 1.25), Fast-DetectGPT recalibrated on human texts held 1% in-domain but flagged up to 28.9% of human texts in a held-out domain or at 64 tokens. Regan's per-token human model kept every rate at or below 1.2%, which we attribute to fitting the human model token by token, as he does move by move, before the evidence is summed.
+2,648 paired machine texts from RAID (four domains, eleven generators), the fitted human model is almost exactly the base scoring model (s = 1.02, c = 1.01), which is why Fast-DetectGPT's nominal thresholds hold. The z-tests kept false positives at or below 1.0% in domains left out of calibration and at or below 1.2% on texts as short as 64 tokens. Under the same shifts, thresholds for Binoculars, LRR and log-rank flagged up to 11.6% of human texts, and the two-model Fast-DetectGPT's nominal 1% threshold flagged 12.6%. Two parts of Regan's chess model do not carry over. The pre-specified combined test, which adds his engine-match statistic, detects fewer machine texts than Fast-DetectGPT (39.8% vs 51.3% at 1% false positives), and his loglog-linear link fits human word choice 0.097 nats per token worse than the softmax. With an instruction-tuned scorer, which is not calibrated to human writing (fitted s = 1.25), Fast-DetectGPT recalibrated on human texts held 1% in-domain but flagged up to 28.9% of human texts in a held-out domain or at 64 tokens. Regan's per-token human model kept every rate at or below 1.3%, which we attribute to fitting the human model token by token, as he does move by move, before the evidence is summed.
 
 ## 1 Introduction
 
@@ -181,7 +181,7 @@ the reason the single-model Fast-DetectGPT behaves like a proper frequentist tes
 | Fast-DetectGPT z (one model) | 0.00 | 1.03 | 4.9% | 0.6% |
 | Fast-DetectGPT z (two models) | -0.15 | 2.12 | 20.5% | 12.6% |
 | Regan MM z, raw | -0.06 | 1.01 | 4.0% | 0.8% |
-| Regan ASD z, raw | -0.02 | 1.04 | 5.2% | 0.6% |
+| Regan ASD z, raw | -0.02 | 1.04 | 5.3% | 0.6% |
 | Regan z, standardised | 0.00 | 0.98 | 4.6% | 0.6% |
 
 Single-model Fast-DetectGPT and Regan's standardised z are close to standard normal on held-out human text, and
@@ -240,14 +240,14 @@ less than a thousandth of a nat for the base model). Fast-DetectGPT's raw z-scor
 | Fast-DetectGPT z, raw | 0.0% | 0.0% | 0.0% | 11.3% |
 | Fast-DetectGPT z, standardised | 0.1% | 4.5% | 9.3% | 39.3% |
 | Fast-DetectGPT, 99th-percentile threshold | 0.9% | 16.0% | 28.9% | 47.1% |
-| Regan z (fitted human model, standardised) | 0.7% | 1.2% | 0.7% | 37.7% |
+| Regan z (fitted human model, standardised) | 0.7% | 1.3% | 0.7% | 37.7% |
 | Regan ASD z (post hoc) | 0.4% | 1.0% | 0.4% | 39.6% |
 
 Re-standardising Fast-DetectGPT's z on human calibration texts, or thresholding it at their 99th percentile, repairs
 it in-domain but not elsewhere: with abstracts left out of calibration the standardised threshold flags
 4.5% of human abstracts and the percentile threshold 16.0%, and on 64-token texts the standardised
 threshold flags 9.3%. Regan's z, with the human model fitted per token before standardising, stayed at or
-below 1.2% in every held-out domain and at every length. (Fitting alone centres it; its raw standard
+below 1.3% in every held-out domain and at every length. (Fitting alone centres it; its raw standard
 deviation of 1.39 is the dependence between tokens, which the standardisation absorbs.) The reason is in the
 formula: if the null model is wrong by a fixed amount per token, the z-score's mean drifts with the square root of
 the length and with each domain's predictability, so no single correction fixed at one length and one population

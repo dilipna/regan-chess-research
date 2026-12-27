@@ -1,0 +1,7 @@
+# The frozen SHA-256 values in experiments/*cpu_verification_manifest.json were taken from Windows checkouts.
+# Pin these files to CRLF so the same bytes, and the same hashes, are checked out on every platform.
+experiments/three_model_plan.py                  text eol=crlf
+data/artifacts/three_model_move_prediction.json  text eol=crlf
+data/artifacts/three_model_bootstrap.json        text eol=crlf
+data/artifacts/metrics.json                      text eol=crlf
+data/artifacts/paired_bootstrap.json             text eol=crlf

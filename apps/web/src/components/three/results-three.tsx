@@ -177,7 +177,7 @@ function AssistTab({ ar, bs, findings }: { ar?: AssistResults; bs?: ThreeBootstr
         Task 2: the existing controlled benchmark — <span className="num font-medium text-ink">{ar.data.rows.toLocaleString()}</span> held-out
         player-game rows ({ar.data.positives.toLocaleString()} with controlled decision-level substitutions evaluated in the original positions).
         Each model&apos;s move prediction becomes one fixed, pre-registered game-level score: mean surprisal of the chosen moves for the
-        human-move models (Maia; Qwen once it is run); z(top-1) for the Regan-inspired reconstruction, which has no move distribution.
+        models that give every move a probability (Maia and Qwen); z(top-1) for the Regan-inspired reconstruction, which has no move distribution.
       </div>
       {ar.models.Q?.status === "pending" && (
         <p className="rounded-md border border-dashed border-rule-strong bg-paper-2 p-3 text-[12.5px] text-ink-3">

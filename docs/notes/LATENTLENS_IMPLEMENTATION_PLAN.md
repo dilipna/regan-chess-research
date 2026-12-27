@@ -52,7 +52,7 @@ results/latentlens/qwen3-8b/        committed compact artifacts (JSON); large ac
 tests/latentlens/                   Python tests (skip cleanly where torch/transformers are unavailable)
 apps/web/tests/latent.test.tsx      web tests
 docs/QWEN3_FROM_ZERO_TO_INTERNALS.md, LLM_MASTERY_CHECKLIST.md, LLM_MASTERY_ANSWERS.md,
-docs/LATENTLENS_PROFESSOR_DEMO.md, LATENTLENS_CSE_RUNBOOK.md
+docs/notes/LATENTLENS_PROFESSOR_DEMO.md, LATENTLENS_CSE_RUNBOOK.md
 ```
 
 ### Model execution design

@@ -1,0 +1,71 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { Chess } from "chess.js";
+import { renderToString } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import Home from "@/app/page";
+import type { SpotData } from "@/components/home/spot";
+import { HELDOUT_PATH, withHeldoutQwen, type QwenHeldout } from "@/lib/heldout";
+import { preload } from "@/lib/server-data";
+import { DATA3, type AssistResults, type MovePrediction, type ThreeBootstrap } from "@/lib/three";
+
+const pub = (u: string) => JSON.parse(readFileSync(path.join(__dirname, "..", "public", u), "utf-8"));
+const spot: SpotData = pub("/data/spot_the_human.json");
+const held: QwenHeldout = pub(HELDOUT_PATH);
+
+describe("spot the human", () => {
+  it("every round offers two different legal moves, and its stored answers follow from the stored probabilities", () => {
+    expect(spot.rounds).toHaveLength(40);
+    for (const r of spot.rounds) {
+      const legal = new Chess(r.fen).moves({ verbose: true }).map((m) => m.from + m.to + (m.promotion ?? ""));
+      expect(legal).toContain(r.human.uci);
+      expect(legal).toContain(r.engine.uci);
+      expect(r.human.uci).not.toBe(r.engine.uci);
+      expect(r.human.words).not.toBe(r.engine.words);
+      expect(new Chess(r.fen).turn()).toBe(r.side[0]);
+      if (r.human.maia !== r.engine.maia) expect(r.maia_correct).toBe(Number(r.human.maia > r.engine.maia));
+      if (r.human.qwen !== r.engine.qwen) expect(r.qwen_correct).toBe(Number(r.human.qwen > r.engine.qwen));
+    }
+  });
+  it("every set of eight has two positions from each rating band", () => {
+    const band = (e: number) => (e < 1400 ? 0 : e < 1800 ? 1 : e < 2200 ? 2 : 3);
+    for (let k = 0; k < spot.rounds.length; k += 8) {
+      expect(spot.rounds.slice(k, k + 8).map((r) => band(r.elo)).sort()).toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+    }
+  });
+});
+
+describe("home page", () => {
+  it("shows the exported numbers and does not give away the answers", async () => {
+    const html = renderToString(await Home()).replace(/<!-- -->/g, "");
+    for (const s of ["0.826", "0.873", "57%", "19%", "39%", "28.9%", "1.3%", "38%", "47%", "+10.7", "95%"]) expect(html).toContain(s);
+    expect(html.match(/<h1/g)).toHaveLength(1);
+    expect(html).not.toMatch(/pending|not yet run/i);
+    expect(html).not.toContain("The chess model was");
+  });
+});
+
+describe("finished Qwen evaluation", () => {
+  it("fills only Qwen's entries; the frozen values of the other models are unchanged", async () => {
+    const d = await preload([DATA3.movePrediction, DATA3.assistance, DATA3.bootstrap]);
+    const mp = d[DATA3.movePrediction] as MovePrediction, ar = d[DATA3.assistance] as AssistResults, bs = d[DATA3.bootstrap] as ThreeBootstrap;
+    const mp0: MovePrediction = pub(DATA3.movePrediction), ar0: AssistResults = pub(DATA3.assistance), bs0: ThreeBootstrap = pub(DATA3.bootstrap);
+    expect(mp0.models.Q.status).toBe("pending");
+    expect(mp.models.Q.metrics.top1_accuracy).toBe(held.task1.models.Q.metrics.top1_accuracy);
+    expect(ar.models.Q.roc_auc).toBe(held.task2.models.Q.roc_auc);
+    for (const m of ["R", "M", "M5"]) {
+      expect(mp.models[m]).toEqual(mp0.models[m]);
+      expect(ar.models[m]).toEqual(ar0.models[m]);
+      expect(held.task1.models[m].metrics.t1_event_logloss).toBeCloseTo(mp0.models[m].metrics.t1_event_logloss as number, 10);
+    }
+    bs0.comparisons.forEach((c, i) => { if (c.status === "ok") expect(bs.comparisons[i]).toEqual(c); });
+    expect(bs.comparisons.filter((c) => c.status !== "ok").every((c) => c.from === "Q0" || c.to === "Q0")).toBe(true);
+    expect(d[HELDOUT_PATH]).toBeUndefined();
+  });
+  it("is ignored unless it covers every held-out position", () => {
+    const data = { [DATA3.movePrediction]: pub(DATA3.movePrediction) };
+    const partial = { ...held, coverage: { ...held.coverage, positions: 100 } };
+    expect(withHeldoutQwen(data, partial)).toBe(data);
+    expect(withHeldoutQwen(data, undefined)).toBe(data);
+  });
+});

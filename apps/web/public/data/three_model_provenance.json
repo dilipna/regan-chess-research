@@ -1,9 +1,9 @@
 {
- "record_id": "d77fcb8b-7dc8-4e90-8b5e-f185f8a0f84a",
+ "record_id": "58583bc6-ec9a-4a83-9e30-e0e49f3b99a7",
  "record_id_note": "Identifies this provenance record. The experiment scripts themselves do not assign run IDs.",
- "generated_utc": "2026-10-06T01:58:58Z",
- "repository_commit": null,
- "repository_note": "The local git repository has no commits; no commit hash can be cited.",
+ "generated_utc": "2026-12-27T01:37:19Z",
+ "repository_commit": "a8d83a0133eb2abdc48fc1804a6656af57531a85",
+ "repository_note": null,
  "analysis_plan": {
   "script": "experiments/14_three_model_eval.py",
   "plan_version": "three-model-plan.v1",
@@ -15,11 +15,118 @@
    "model_id": "Qwen/Qwen3-8B-Base",
    "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
    "tokenizer_revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
-   "status": "pending (not yet run; requires a GPU with >= 24 GB, planned on Modal)",
-   "runtime_by_split": null,
-   "dtype": null,
+   "status": "scored",
+   "runtime_by_split": {
+    "regan_aligned/test": {
+     "generator": "experiments/25_qwen_streamed_score.py",
+     "updated_utc": "2026-12-25T23:48:02Z",
+     "split": "test",
+     "condition": "regan_aligned",
+     "prompt": {
+      "version": "chessassistlens.qwen-prompt.v1",
+      "condition": "regan_aligned",
+      "template": "Chess move prediction. The position below is from a rated online game (Lichess, rapid or classical time control).\n\nPlayer Elo: {elo}\nOpponent Elo: {opp_elo}\nSide to move: {side}\n\nPosition FEN:\n{fen}\n\nEngine analysis: {engine}. engine_eval is the evaluation in pawns from the point of view of the side to move; n/a means the move is not among the engine's top lines.\n\nLegal candidate moves:\n{candidates}\n\nPredict the move most likely to be chosen by a human player of approximately this strength.\n\nMove:",
+      "line_format": "{uci} | engine_eval={ev}",
+      "candidate_format": " {uci}\n",
+      "engine": "Stockfish 19, fixed depth 12, MultiPV 5",
+      "eval_rule": "clip(cp, -1000, 1000) / 100, formatted %+.2f; moves outside MultiPV -> n/a",
+      "move_order": "lexicographic UCI",
+      "few_shot_examples": 0,
+      "sha256": "7f4373cf34140539dfeb24c4a1aa3f2d50cfe16a91bf3ad0e5387a5dcaed377f"
+     },
+     "model_id": "Qwen/Qwen3-8B-Base",
+     "revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+     "tokenizer_revision": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+     "dtype": "bfloat16",
+     "quantization": null,
+     "device": "cuda",
+     "gpu": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
+     "torch": "2.14.1+cu126",
+     "transformers": "5.18.0",
+     "attn_implementation": "sdpa",
+     "runner": "services/analyzer/qwen/packed.py (layer streaming + packed tree attention)",
+     "precision": "bf16 weights; bf16 matmuls and attention under torch.autocast; float32 residual stream, norms, rotary tables and logits",
+     "max_tokens_per_microbatch": 4096,
+     "scoring": "sum of log-probabilities of every candidate token; softmax over legal moves",
+     "sampling": null,
+     "positions_scored_this_run": 2623,
+     "packed_tokens_this_run": 1739029,
+     "wall_seconds_this_run": 8480.5,
+     "io_seconds": 1371.2,
+     "compute_seconds": 6766.2,
+     "chunk_positions": 64,
+     "residual_stream_held_on": "gpu",
+     "difference_from_planned_modal_run": "same checkpoint, prompt, candidates, dtype and quantity; packed tree attention + layer streaming on a local 4 GB GPU instead of prompt-KV-cache batching on one large GPU. bf16 rounding can differ slightly with batch composition and attention kernel.",
+     "verification": "data/artifacts/qwen_packed_verification.json",
+     "sessions": [
+      {
+       "started_utc": "2026-12-18T05:49:14Z",
+       "positions": 768,
+       "packed_tokens": 527479,
+       "wall_seconds": 921.4
+      },
+      {
+       "started_utc": "2026-12-20T08:54:03Z",
+       "positions": 128,
+       "packed_tokens": 77458,
+       "wall_seconds": 254.0
+      },
+      {
+       "started_utc": "2026-12-22T07:50:19Z",
+       "positions": 64,
+       "packed_tokens": 39450,
+       "wall_seconds": 128.2
+      },
+      {
+       "started_utc": "2026-12-22T08:06:13Z",
+       "positions": 784,
+       "packed_tokens": 540218,
+       "wall_seconds": 1514.1
+      },
+      {
+       "started_utc": "2026-12-25T00:54:20Z",
+       "positions": 112,
+       "packed_tokens": 77631,
+       "wall_seconds": 564.4
+      },
+      {
+       "started_utc": "2026-12-25T01:08:50Z",
+       "positions": 384,
+       "packed_tokens": 274220,
+       "wall_seconds": 5953.2
+      },
+      {
+       "started_utc": "2026-12-25T03:33:33Z",
+       "positions": 4224,
+       "packed_tokens": 2750012,
+       "wall_seconds": 8743.6
+      },
+      {
+       "started_utc": "2026-12-25T06:47:32Z",
+       "positions": 128,
+       "packed_tokens": 84316,
+       "wall_seconds": 260.4
+      },
+      {
+       "started_utc": "2026-12-25T07:18:08Z",
+       "positions": 3648,
+       "packed_tokens": 2325448,
+       "wall_seconds": 6370.0
+      },
+      {
+       "started_utc": "2026-12-25T21:26:42Z",
+       "positions": 2623,
+       "packed_tokens": 1739029,
+       "wall_seconds": 8480.5
+      }
+     ]
+    }
+   },
+   "dtype": "bfloat16",
    "quantization": null,
-   "gpu": null,
+   "gpu": [
+    "NVIDIA GeForce RTX 3050 Ti Laptop GPU"
+   ],
    "pipeline_check_model": {
     "model_id": "Qwen/Qwen3-0.6B-Base",
     "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
@@ -224,9 +331,9 @@
   {
    "path": "data/artifacts/prepared_three_model_demo.json",
    "exists": true,
-   "bytes": 243118,
-   "sha256": "7acbc7cb52d142fcb1f21133a18e78d733535e07ae356dfecc1043b1656d15f3",
-   "modified_utc": "2026-10-05T06:36:02Z"
+   "bytes": 246097,
+   "sha256": "0cb4d87e0e8e00bf043bc9bfd3ce3b8189ea8f5c5bbecea386ddde074ccda9e6",
+   "modified_utc": "2026-12-27T01:15:42Z"
   },
   {
    "path": "data/artifacts/qwen_move_scores.parquet",
@@ -246,7 +353,10 @@
   },
   {
    "path": "data/interim/qwen/regan_aligned/test.jsonl",
-   "exists": false
+   "exists": true,
+   "bytes": 23512714,
+   "sha256": "db8e9643ec44217bc1868e637c1c557ed9a9e60b640660e3ecd9f1fd5da60239",
+   "modified_utc": "2026-12-25T23:48:02Z"
   },
   {
    "path": "data/interim/qwen/regan_aligned/val.jsonl",
@@ -263,18 +373,18 @@
   {
    "path": "docs/THREE_MODEL_RESULTS.md",
    "exists": true,
-   "bytes": 5470,
-   "sha256": "2d51f253b66f4cf3204fee7bc130b894dd57a12edc965dd2f3000484916d45d5",
-   "modified_utc": "2026-10-06T01:58:23Z"
+   "bytes": 5583,
+   "sha256": "f5181b84d5b6dd9f3e4a0480e7beb29a158c95a755f9afab4a20d461291245f1",
+   "modified_utc": "2026-12-27T01:37:19Z"
   }
  ],
  "scripts": [
   {
    "path": "experiments/three_model_plan.py",
    "exists": true,
-   "bytes": 3870,
-   "sha256": "e91002c6280c4a1a69bcb880038d2a0d6263141d041a5d5b355f4209d6ab53f2",
-   "modified_utc": "2026-10-05T06:25:22Z"
+   "bytes": 3922,
+   "sha256": "a24d7229bda223dcb0d3fe2483d0d4fc9702e19f8b6514718488dbbf744b0762",
+   "modified_utc": "2026-12-27T01:35:24Z"
   },
   {
    "path": "experiments/11_export_positions.py",
@@ -335,9 +445,9 @@
   {
    "path": "experiments/19_three_model_results_md.py",
    "exists": true,
-   "bytes": 6976,
-   "sha256": "6f82006a25ffa466992bbe7c2f2fb704640c746a4afe26cd520656217a3514bd",
-   "modified_utc": "2026-10-06T01:58:22Z"
+   "bytes": 7107,
+   "sha256": "e66a9694603af8057ddf3944ec026ee338990166fb0575da7cb3f70558beecea",
+   "modified_utc": "2026-12-27T01:37:18Z"
   },
   {
    "path": "services/analyzer/qwen/prompt.py",
@@ -384,9 +494,9 @@
   {
    "path": "deploy/modal_app.py",
    "exists": true,
-   "bytes": 9215,
-   "sha256": "66ad5e231754d636c093529ac6b560da046869e8726a04ccdeb13d58fa57e365",
-   "modified_utc": "2026-10-05T21:31:06Z"
+   "bytes": 9210,
+   "sha256": "2d3ffdb31c8ebc13d4e29d9cde671b663c12354f75aadefaeeb0cdfc41a8ba86",
+   "modified_utc": "2026-10-07T05:02:15Z"
   }
  ],
  "dependency_locks": [
@@ -407,9 +517,9 @@
   {
    "path": "apps/web/package-lock.json",
    "exists": true,
-   "bytes": 475069,
-   "sha256": "3b146dadd9bd570dbd741b1c61d5d8f96bcb03702e44a43c49fa8cd401935c62",
-   "modified_utc": "2026-10-05T07:00:03Z"
+   "bytes": 490981,
+   "sha256": "2c6880ca375e341de244dd89cb2f10d37a9c33b6177c43dfc831096193a294ec",
+   "modified_utc": "2026-12-27T01:16:05Z"
   }
  ],
  "environment": {

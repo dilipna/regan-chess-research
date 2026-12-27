@@ -261,7 +261,7 @@ function Qwen({ p, data, echo }: { p: MLPosition; data: MLData; echo?: EchoRow }
               ["Normalization", "softmax over the legal moves"],
               ["Temperature / sampling", "none: nothing is generated"],
               ["This result", q && rt ? `precomputed locally (${rt.hardware}, bf16, candidate batch ${rt.candidate_batch}); scope: ${data.models.qwen.scope}; consistency vs full-sequence scoring ${rt.consistency_check ? rt.consistency_check.max_abs_diff_nats.toExponential(1) + " nats" : "—"}` : "not yet evaluated"],
-              ["Held-out evaluation", "not yet run (needs a cloud GPU); no accuracy or AUC exists for Qwen"],
+              ["Held-out evaluation", "complete on all 321 test games; see the Results page"],
               ["Caveat", "the prompt contains Stockfish's evaluations; section 6 shows how Qwen's ranking changes without them"],
               ...(q ? [["Played move score", `log-prob ${q.played_logprob.toFixed(2)} over ${q.played_n_tokens} tokens`] as [string, string]] : []),
             ]} />

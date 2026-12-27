@@ -1,135 +1,142 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PATHS } from "@/lib/latent/paths";
-import type { Recall } from "@/lib/latent/types";
+import { Bars, Diverging, Pairs } from "@/components/home/charts";
+import { SpotTheHuman, type SpotData } from "@/components/home/spot";
 import { preload } from "@/lib/server-data";
-import { PHASES, type Phase } from "@/lib/site/phases";
+import { PHASES } from "@/lib/site/phases";
 
 export const metadata: Metadata = {
-  title: { absolute: "Chess & Model Internals" },
-  description: "A research project in two phases: what models choose on chess positions, and where inside Qwen3-8B the right next word appears.",
+  title: { absolute: "MoveLens: did a person or a machine choose this?" },
+  description: "Research on telling human choices from machine choices, in chess and in text, with a game to try it yourself. By Dilip Nallamasa.",
 };
 
-// Home: the whole project in one glance. Two phases, one picture each, three places to start, and the full index
-// folded away at the bottom.
+const REPO = "https://github.com/dilipna/regan-chess-research";
+const DOCS = `${REPO}/blob/HEAD/docs`;
+const HOME = "/data/home.json", SPOT = "/data/spot_the_human.json";
 
-/** Phase 1 picture (an illustration, no data): one position, three readers, three arrows. */
-function ThreeReaders() {
-  const sq = 26, n = 4;
-  const readers = [
-    { label: "statistical model", c: "var(--engine)", to: [1, 0] },
-    { label: "language model", c: "var(--llm)", to: [3, 1] },
-    { label: "human-move model", c: "var(--human)", to: [2, 0] },
-  ];
-  return (
-    <svg viewBox="0 0 300 120" className="h-auto w-full" role="img" aria-label="Illustration: one chess position read by three models, each suggesting a move">
-      {Array.from({ length: n * n }, (_, i) => {
-        const x = i % n, y = Math.floor(i / n);
-        return <rect key={i} x={20 + x * sq} y={8 + y * sq} width={sq} height={sq} fill={(x + y) % 2 ? "var(--square-dark)" : "var(--square-light)"} />;
-      })}
-      <circle cx={20 + 1.5 * sq} cy={8 + 3.5 * sq} r={8} fill="var(--ink)" />
-      {readers.map((r, k) => {
-        const tx = 20 + (r.to[0] + 0.5) * sq, ty = 8 + (r.to[1] + 0.5) * sq;
-        return (
-          <g key={r.label}>
-            <line x1={20 + 1.5 * sq} y1={8 + 3.5 * sq} x2={tx} y2={ty} stroke={r.c} strokeWidth={3} strokeLinecap="round" opacity={0.9} />
-            <circle cx={tx} cy={ty} r={4} fill={r.c} />
-            <circle cx={150} cy={24 + k * 34} r={5} fill={r.c} />
-            <text x={162} y={28 + k * 34} fontSize={13} fill="var(--ink-2)">{r.label}</text>
-          </g>
-        );
-      })}
-    </svg>
-  );
+interface Ci { ci95: [number, number] }
+interface HomeData {
+  detection: { games: number; bars: ({ key: string; label: string; auc: number } & Ci)[] };
+  prediction: { positions: number; maia: number; qwen: number; engine_rule: number };
+  thinking: { positions: number; share_explained: number; bins: ({ label: string; n: number; diff: number } & Ci)[] };
+  text: { human_docs: number; ours: Detector; fast_detectgpt: Detector };
+  memory: { model: string; famous: number; new: number }[];
 }
+interface Detector { where: string; fpr: number; tpr: number }
 
-/** Phase 2 picture (recorded data): the correct next word's rank, layer by layer. */
-function Climb({ recall }: { recall: Recall }) {
-  const p = recall.passages[0], pts = p.depth_summary;
-  const W = 300, H = 120, x0 = 14, x1 = 290, y0 = 14, y1 = 100;
-  const maxLog = Math.log10(Math.max(...pts.map((d) => d.median_rank)));
-  const x = (i: number) => x0 + (i / (pts.length - 1)) * (x1 - x0);
-  const y = (r: number) => y0 + (Math.log10(r) / maxLog) * (y1 - y0);
-  const d = pts.map((q, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(q.median_rank).toFixed(1)}`).join(" ");
-  const first = pts[0], last = pts[pts.length - 1];
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img"
-      aria-label={`Recorded: the correct next word starts at rank ${first.median_rank.toLocaleString("en-US")} at layer 0 and reaches rank ${last.median_rank} at layer ${last.depth}.`}>
-      <line x1={x0} x2={x1} y1={y(1)} y2={y(1)} stroke="var(--rule-strong)" strokeDasharray="3 4" />
-      <text x={x0} y={y(1) - 4} fontSize={11} fill="var(--ink-3)">1st choice</text>
-      <path d={d} fill="none" stroke="var(--brand)" strokeWidth={2.5} className="draw-line" pathLength={1} />
-      <circle cx={x(pts.length - 1)} cy={y(last.median_rank)} r={4.5} fill="var(--brand)" />
-      <text x={x0} y={H - 2} fontSize={11} fill="var(--ink-3)">first layer</text>
-      <text x={x1} y={H - 2} fontSize={11} fill="var(--ink-3)" textAnchor="end">last layer</text>
-    </svg>
-  );
-}
+// Home: try the question yourself, then the five findings with their real numbers, then how it was built.
+// Every number comes from home.json and spot_the_human.json, which experiments/40 and 41 write from the result files.
 
-function PhaseCard({ phase, picture, finding, caption }: { phase: Phase; picture: React.ReactNode; finding: string; caption: string }) {
+const pct = (x: number, d = 0) => `${(Math.round(100 * x * 10 ** d + 1e-6) / 10 ** d).toFixed(d)}%`;
+const points = (x: number) => `${x < 0 ? "\u2212" : "+"}${Math.abs(100 * x).toFixed(1)}`;
+
+function Finding({ area, title, children, chart, href, link }: {
+  area: string; title: string; children: React.ReactNode; chart: React.ReactNode; href: string; link: string;
+}) {
   return (
-    <article className="grid content-start gap-4 rounded-2xl border border-rule bg-paper p-5 shadow-[0_1px_2px_rgba(23,25,30,0.04)] sm:p-7">
-      <div className="flex items-baseline justify-between gap-3">
-        <div className="text-[13px] font-medium tracking-wide text-ink-3 uppercase">Phase {phase.n} · {phase.label}</div>
-        <span className="rounded-full border border-rule-strong px-2.5 py-0.5 text-[12px] text-ink-3">{phase.status}</span>
-      </div>
-      <h2 className="font-serif text-[28px] leading-tight font-semibold text-ink">{phase.plain}</h2>
-      <p className="text-[16.5px] leading-relaxed text-ink-2">{phase.question}</p>
-      <figure className="grid gap-2 rounded-xl bg-paper-2 p-4">
-        {picture}
-        <figcaption className="text-[12.5px] leading-snug text-ink-3">{caption}</figcaption>
-      </figure>
-      <p className="text-[15px] leading-relaxed text-ink"><span className="font-semibold">{phase.n === 1 ? "What we found:" : "What we see so far:"}</span> {finding}</p>
-      <Link href={phase.home} className="w-fit rounded-lg border border-ink px-4 py-2 text-[14.5px] font-medium text-ink transition-colors hover:bg-ink hover:text-paper">
-        Open Phase {phase.n} →
-      </Link>
+    <article className="grid content-start gap-4 rounded-2xl border border-rule bg-paper p-5 sm:p-7">
+      <div className="text-[13px] text-ink-3">{area}</div>
+      <h3 className="font-serif text-[23px] leading-snug font-semibold text-ink">{title}</h3>
+      <p className="text-[15.5px] leading-relaxed text-ink-2">{children}</p>
+      {chart}
+      <a href={href} className="w-fit text-[14.5px] text-brand underline-offset-4 hover:underline">{link}</a>
     </article>
   );
 }
 
-const START = [
-  { href: "/latent/professor", title: "The 5-minute demo", text: "How Qwen works inside, one real measurement, and the question for the next step." },
-  { href: "/latent/proposal", title: "The proposed next experiment", text: "Why two model sizes with the same recall may still differ inside, and how to test it." },
-  { href: "/latent/recall", title: "The Recall Microscope", text: "Follow the correct next word through every layer of the model, position by position." },
-];
-
 export default async function Home() {
-  const d = await preload([PATHS.recall]);
-  const recall = d[PATHS.recall] as Recall | undefined;
-  const g = recall?.passages[0];
-  const last = g?.depth_summary[g.depth_summary.length - 1];
+  const d = await preload([HOME, SPOT]);
+  const h = d[HOME] as HomeData, spot = d[SPOT] as SpotData;
+  const { detection, prediction, text, thinking, memory } = h;
+  const [engineOnly, withHuman] = detection.bars;
+  const range = (c: Ci, f: (x: number) => string) => `95% interval ${f(c.ci95[0])} to ${f(c.ci95[1])}`;
   return (
-    <main className="mx-auto grid w-full max-w-[1100px] flex-1 gap-14 px-4 pt-14 pb-24 sm:px-6 sm:pt-20">
+    <main className="mx-auto grid w-full max-w-[1100px] flex-1 gap-14 px-4 pt-12 pb-24 sm:px-6 sm:pt-16">
       <header className="grid max-w-3xl gap-5">
-        <div className="text-[13px] font-medium tracking-[0.14em] text-brand uppercase">A research project in two phases</div>
-        <h1 className="font-serif text-[38px] leading-[1.1] font-semibold text-ink sm:text-[52px]">What does a language model know, and where inside it does that knowledge appear?</h1>
+        <h1 className="font-serif text-[38px] leading-[1.1] font-semibold text-ink sm:text-[52px]">Did a person or a machine choose this?</h1>
         <p className="text-[18px] leading-relaxed text-ink-2">
-          First we compared what models <em>choose</em> on chess positions. Now we look <em>inside</em> one model, Qwen3-8B, to see how an answer forms layer by layer.
+          I&apos;m Dilip Nallamasa. I test how well models can answer that question, on real chess games and on written text, and what a language model does inside when it answers.
         </p>
+        <div className="flex flex-wrap gap-3 text-[15px] font-medium">
+          <a href={REPO} className="rounded-lg bg-ink px-4 py-2.5 text-paper transition-opacity hover:opacity-90">Code on GitHub</a>
+          <a href={`${DOCS}/TECHNICAL_REPORT.pdf`} className="rounded-lg border border-rule-strong px-4 py-2.5 text-ink transition-colors hover:border-ink">Technical report (PDF)</a>
+        </div>
       </header>
 
-      <div className="grid items-stretch gap-5 md:grid-cols-[1fr_auto_1fr]">
-        <PhaseCard phase={PHASES[0]} picture={<ThreeReaders />}
-          caption="Illustration. One position, three models, three suggested moves."
-          finding="adding a model of human play made engine-assisted games easier to tell apart, from 0.820 to 0.873 ROC-AUC on held-out games. The language model's held-out evaluation is still pending." />
-        <div aria-hidden className="hidden items-center text-[28px] text-ink-4 md:flex">→</div>
-        <PhaseCard phase={PHASES[1]} picture={recall ? <Climb recall={recall} /> : <p className="text-ink-3">Recall data not available.</p>}
-          caption={g && last ? `Recorded on Qwen3-8B-Base, ${g.n_scored} words of the Gettysburg Address: the median rank of the correct next word goes from ${g.depth_summary[0].median_rank.toLocaleString("en-US")} at the first layer to ${last.median_rank} at the last. Earlier layers are read through a diagnostic projection.` : ""}
-          finding="on a memorized text, the correct next word usually becomes the model's top choice only in the last few layers." />
-      </div>
+      <SpotTheHuman data={spot} />
 
-      <section aria-labelledby="start-title" className="grid gap-4">
-        <h2 id="start-title" className="font-serif text-[26px] font-semibold text-ink">Where to start</h2>
-        <ol className="grid gap-3 md:grid-cols-3">
-          {START.map((s, k) => (
-            <li key={s.href}>
-              <Link href={s.href} className="group grid h-full content-start gap-2 rounded-xl border border-rule bg-paper p-5 transition-colors hover:border-ink">
-                <span className="text-[13px] text-ink-4">{k + 1}</span>
-                <span className="font-serif text-[20px] leading-snug font-semibold text-ink group-hover:text-brand">{s.title} →</span>
-                <span className="text-[14.5px] leading-relaxed text-ink-3">{s.text}</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+      <section aria-labelledby="findings-title" className="grid gap-5">
+        <h2 id="findings-title" className="font-serif text-[30px] font-semibold text-ink">What I found</h2>
+        <div className="grid gap-5 md:grid-cols-2">
+          <Finding area="Chess" title="Knowing how people play makes hidden engine moves easier to catch"
+            href="/results#hybrid" link="All results"
+            chart={<Bars min={0.5} max={1} caption="Score is ROC-AUC. Bars start at 0.5, which is guessing; 1 is perfect."
+              bars={detection.bars.map((b) => ({ label: b.label, value: b.auc, text: b.auc.toFixed(3), main: b.key === "C_sf_maia", note: range(b, (x) => x.toFixed(3)) }))} />}>
+            I swapped some moves in real games for a chess engine&apos;s and asked detectors which games had been changed. Adding a model of human play raised the
+            score from {engineOnly.auc.toFixed(3)} to {withHuman.auc.toFixed(3)} on {detection.games} games by players the detectors had never seen.
+          </Finding>
+
+          <Finding area="Chess and language models" title="A general language model is a poor judge of what people play"
+            href="/results" link="Full comparison"
+            chart={<Bars max={0.7} caption={`How often each one names the human's move, over ${prediction.positions.toLocaleString("en-US")} positions.`}
+              bars={[
+                { label: "Maia-3, a chess model (79 million parameters)", value: prediction.maia, text: pct(prediction.maia) },
+                { label: "Always guess the engine's favourite", value: prediction.engine_rule, text: pct(prediction.engine_rule) },
+                { label: "Qwen3-8B, a language model (8 billion)", value: prediction.qwen, text: pct(prediction.qwen), main: true },
+              ]} />}>
+            The language model is about 100 times larger than the chess model and saw the engine&apos;s evaluations in its prompt. It still did worse than a rule that
+            ignores the player and always names the engine&apos;s favourite move.
+          </Finding>
+
+          <Finding area="AI-written text" title="A detector whose false alarms stay close to the promised rate"
+            href={`${DOCS}/paper/textdet.pdf`} link="Paper draft (PDF)"
+            chart={<Bars max={0.3} mark={{ at: 0.01, label: "The 1% target" }}
+              caption="Highest share of human texts wrongly flagged, over four unseen kinds of writing and three shorter lengths. Scoring model: Qwen3-0.6B, instruction-tuned. Added after the main comparison."
+              bars={[
+                { label: "Fast-DetectGPT, recalibrated", value: text.fast_detectgpt.fpr, text: pct(text.fast_detectgpt.fpr, 1), note: `Worst case: ${text.fast_detectgpt.where}` },
+                { label: "This project", value: text.ours.fpr, text: pct(text.ours.fpr, 1), main: true, note: `Worst case: ${text.ours.where}` },
+              ]} />}>
+            Both detectors were set to wrongly flag 1% of human writing. On new kinds of text, only the one built on Kenneth Regan&apos;s published chess statistics
+            stayed near that. The cost is that it catches less AI text: {pct(text.ours.tpr)} against {pct(text.fast_detectgpt.tpr)}.
+          </Finding>
+
+          <Finding area="Human decisions" title="Long thinks go with worse moves, and hard positions explain little of it"
+            href={`${DOCS}/paper/thinking_time.pdf`} link="Paper draft (PDF)"
+            chart={<Diverging max={0.15} left="worse than expected" right="better"
+              caption={`How often players found the best move, minus what a model of players at their rating expects, in percentage points. ${thinking.positions.toLocaleString("en-US")} moves.`}
+              rows={thinking.bins.map((b) => ({ label: b.label, value: b.diff, text: points(b.diff), note: `${b.n.toLocaleString("en-US")} moves, ${range(b, points)}` }))} />}>
+            Regan reported this for tournament chess. I found the same pattern in online games. The difficulty I could measure with a chess engine
+            accounted for {pct(thinking.share_explained)} of it.
+          </Finding>
+
+          <Finding area="Inside language models" title="The biggest model I tested recited less, not more"
+            href="/latent/recall" link="See it layer by layer"
+            chart={<Pairs a="Famous books" b="New text in the same style" caption="Share of next words predicted exactly. Eight sources, four sizes of Qwen3."
+              rows={memory.map((m) => ({ label: m.model.replace("Qwen3-", ""), a: m.famous, b: m.new }))} />}>
+            From 0.6 to 4 billion parameters, Qwen3 recites more and more of famous books. The 8-billion model recites far less. The drop held up in a second,
+            independent implementation and after checking the model files against the official release.
+          </Finding>
+
+          <article className="grid content-start gap-4 rounded-2xl border border-rule bg-paper p-5 sm:p-7">
+            <div className="text-[13px] text-ink-3">Engineering</div>
+            <h3 className="font-serif text-[23px] leading-snug font-semibold text-ink">How it was built</h3>
+            <ul className="grid gap-4 text-[15.5px] leading-relaxed text-ink-2">
+              <li>
+                <b className="text-ink">A 16 GB model on a 4 GB laptop GPU.</b> Qwen3-8B is streamed one layer at a time and scores every legal move in a single pass.{" "}
+                <a className="text-brand underline decoration-brand/50 underline-offset-4 hover:decoration-brand" href={`${REPO}/blob/HEAD/services/analyzer/qwen/packed.py`}>Code</a>
+              </li>
+              <li>
+                <b className="text-ink">No player in both training and test.</b> Games are split by groups of connected players, and a test fails if one leaks.{" "}
+                <a className="text-brand underline decoration-brand/50 underline-offset-4 hover:decoration-brand" href={`${REPO}/blob/HEAD/tests/test_leakage.py`}>Test</a>
+              </li>
+              <li>
+                <b className="text-ink">Numbers you can recompute.</b> A separate script recalculates the main chess results from saved predictions, and the papers refuse to
+                build if a claim no longer matches its data.{" "}
+                <Link className="text-brand underline decoration-brand/50 underline-offset-4 hover:decoration-brand" href="/engineering">Evidence</Link>
+              </li>
+            </ul>
+          </article>
+        </div>
       </section>
 
       <details id="all-pages" className="group scroll-mt-20 rounded-xl border border-rule bg-paper">

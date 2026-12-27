@@ -1,6 +1,6 @@
 # ChessAssistLens — continue-session handoff
 
-_Written 2026-10-07. Read this first, then `docs/STATUS.md`. Project root: `C:\Users\user\OneDrive\Pictures\chess_llm`._
+_Written 2026-10-07. Read this first, then `docs/notes/STATUS.md`. Project root: `C:\Users\user\OneDrive\Pictures\chess_llm`._
 
 ## 1. What the project is now
 Final restructuring for a demo to Professor Kenneth W. Regan (University at Buffalo). Question: how do a **statistical
@@ -33,7 +33,7 @@ errors, no horizontal overflow at 375/1366 px.
   Regan-inspired has **no per-legal-move distribution** → move-level metrics "not defined" (compared on T1/T3 events).
 - Task 2 (9,680 test rows): ROC-AUC Regan z(top-1) 0.785 [0.776, 0.793]; Maia-79M mean surprisal 0.689 [0.675, 0.704];
   paired diff −0.096 [−0.112, −0.078]; secondary excess-surprisal AUC 0.715 (79M), 0.698 (5M); 79M vs 5M +0.0127 [+0.0085, +0.0166].
-- Full generated summary: `docs/THREE_MODEL_RESULTS.md`. Demo walkthrough (5–6 min): `docs/DEMO_SCRIPT.md`.
+- Full generated summary: `docs/THREE_MODEL_RESULTS.md`. Demo walkthrough (5–6 min): `docs/notes/DEMO_SCRIPT.md`.
 - **Qwen: no results exist.** All Qwen fields are pending/null; nothing is estimated.
 
 **Untouched (verified by SHA-256 against a pre-work snapshot):** splits, variants, decisions, test predictions, metrics,
@@ -62,7 +62,7 @@ A 32.1% (1.0%), B 37.1% (1.7%), C 40.9% (1.0%), D 40.4% (0.7%). `tests/test_thre
   + train ≈ $7–12; + position-only ≈ $2–5. Tell the user the estimate and wait for OK before spending.
 - Frontend: `apps/web/src/components/three/*`, `apps/web/src/lib/three.ts`, `apps/web/tests/three.test.tsx`; new `/compare` page.
 - Provenance: `data/artifacts/three_model_provenance.json` (+ web copy); `services/analyzer/requirements-qwen-lock.txt`.
-- Docs: `README.md` (new top section), `docs/STATUS.md`, `docs/DEPLOY.md`, this file.
+- Docs: `README.md` (new top section), `docs/notes/STATUS.md`, `docs/DEPLOY.md`, this file.
 
 ## 5. Environments (do not mix)
 - `.venv` — pinned research env (huggingface_hub 2.1.1). **Never install transformers here.**
@@ -93,8 +93,8 @@ frozen/fitted models; multiple comparisons without correction; Regan-inspired mo
 ## 8. Prompt to start the next session
 Paste this:
 
-> Continue the ChessAssistLens project in `C:\Users\user\OneDrive\Pictures\chess_llm`. First read `docs/CONTINUE_SESSION.md`
-> and `docs/STATUS.md`, and the memory files for this project. Do not change any validated A/B/C/D numbers or existing
+> Continue the ChessAssistLens project in `C:\Users\user\OneDrive\Pictures\chess_llm`. First read `docs/notes/CONTINUE_SESSION.md`
+> and `docs/notes/STATUS.md`, and the memory files for this project. Do not change any validated A/B/C/D numbers or existing
 > artifacts. The site (https://chessassistlens.vercel.app) currently shows Regan-inspired reconstruction vs Maia-3 79M, with
 > Qwen3-8B-Base as the "next experiment" (not yet run). [Choose one:] (A) I have added a payment card to Modal with a spending
 > cap — run the cost pilot on 50 positions, tell me the estimate, and wait for my OK before the full Qwen run, then finish the

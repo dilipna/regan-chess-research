@@ -27,10 +27,10 @@ export interface PresentData {
 const STEPS: { title: string; minutes: number; notes: string }[] = [
   { title: "Can an LLM add anything beyond chess statistics?", minutes: 1, notes: "Explain that the question is incremental information, not which model wins. Maia is a human-behavior control and is not an LLM." },
   { title: "What does each model actually measure?", minutes: 1.5, notes: "Emphasize engine quality and human plausibility are different concepts; the three signals are not expected to agree." },
-  { title: "One position, three views", minutes: 2.5, notes: "Focus on one disagreement before discussing aggregate statistics. Qwen is pending: say so plainly and point to the label." },
+  { title: "One position, three views", minutes: 2.5, notes: "Focus on one disagreement before discussing aggregate statistics. Use the position to show how the three rankings differ." },
   { title: "From one example to a controlled experiment", minutes: 1.5, notes: "Explain the controlled substitution experiment and held-out evaluation. Bootstrap unit is the source game, not the move." },
   { title: "Does Qwen add anything new?", minutes: 2, notes: "Emphasize B → D as the core Qwen research question. The full Qwen evaluation has not produced results; the completed Maia result is a different transition." },
-  { title: "What have we learned?", minutes: 1.5, notes: "State verified results conservatively and distinguish completed Maia results from the pending Qwen evaluation. End on the takeaway." },
+  { title: "What have we learned?", minutes: 1.5, notes: "State verified results conservatively. The Qwen evaluation is complete; the A–D ablation with Qwen features is not. End on the takeaway." },
 ];
 
 const pct = (x: number | null | undefined, d = 1) => (isNum(x) ? (x < 0.001 ? "<0.1%" : fmtPct(x, d)) : "—");
@@ -228,7 +228,7 @@ function AblationCard({ letter, name, parts }: { letter: string; name: string; p
     <div className="rounded-lg border border-rule-strong bg-paper p-3.5">
       <div className="flex items-baseline gap-2"><span className="font-serif text-[26px] leading-none font-semibold text-ink">{letter}</span><span className="text-[14px] font-medium text-ink">{name}</span></div>
       <div className="mt-2 flex flex-wrap gap-1.5">{parts.map((p) => <Feature key={p} tone={p}>{label[p]}</Feature>)}</div>
-      <div className="mt-2.5 text-[11.5px] font-semibold tracking-[0.06em] text-ink-3 uppercase">Held-out result: pending</div>
+      <div className="mt-2.5 text-[11.5px] font-semibold tracking-[0.06em] text-ink-3 uppercase">Held-out result: not run</div>
     </div>
   );
 }
@@ -254,11 +254,12 @@ function Step5({ d }: { d: PresentData }) {
         Primary test: if Qwen improves B → D on held-out data, its signal is not fully explained by the statistical baseline or Maia.
       </p>
       <Pending>
-        <div className="font-semibold text-ink">Full Qwen held-out evaluation: NOT YET RUN</div>
+        <div className="font-semibold text-ink">{qOk ? "This ablation has not been run" : "Full Qwen held-out evaluation: NOT YET RUN"}</div>
         <div className="mt-1">
-          {scored.toLocaleString()} of {d.mp.data.positions.toLocaleString()} held-out test positions have Qwen3-8B-Base scores from the planned evaluation, so no A–D result is shown. (A separate local run scored only the 7 MoveLens demo positions; it is not an evaluation.)
-          The scorer, frozen prompt and the paired evaluation are implemented and tested; the 8B scoring run is what remains.
-          {d.hybridE.reason && <span className="text-ink-3"> ({d.hybridE.reason})</span>}
+          {qOk
+            ? `Qwen3-8B-Base has scored all ${d.mp.data.positions.toLocaleString()} held-out test positions (see Results). Systems C and D also need its scores on the training games, which have not been computed, so no A–D result is shown.`
+            : `${scored.toLocaleString()} of ${d.mp.data.positions.toLocaleString()} held-out test positions have Qwen3-8B-Base scores from the planned evaluation, so no A–D result is shown.`}
+          {!qOk && d.hybridE.reason && <span className="text-ink-3"> ({d.hybridE.reason})</span>}
         </div>
       </Pending>
       {maia && (
@@ -292,8 +293,8 @@ function Step6({ d }: { d: PresentData }) {
         </div>
         <div className="rounded-lg border border-dashed border-rule-strong bg-paper-2 p-4">
           <div className="text-[11px] font-semibold tracking-[0.08em] text-ink-3 uppercase">Qwen incremental value</div>
-          <div className="mt-1 font-serif text-[22px] leading-snug font-semibold text-ink">Full Qwen incremental-value evaluation is the next experiment.</div>
-          <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">No Qwen result is claimed or estimated.</p>
+          <div className="mt-1 font-serif text-[22px] leading-snug font-semibold text-ink">Whether Qwen adds anything on top of the other signals is not tested.</div>
+          <p className="mt-2 text-[13.5px] leading-relaxed text-ink-2">Its own held-out results are on the Results page: 19% of human moves named, and a surprise score that points the wrong way.</p>
         </div>
       </div>
       {isNum(t1) && isNum(t1m) && (

@@ -43,7 +43,8 @@ def main():
          f"({mp['generator']['generated_utc']}); analysis plan `{mp['generator']['plan_version']}`, "
          f"SHA-256 `{mp['generator']['plan_sha256'][:16]}…` (frozen before test evaluation).", ""]
     if pending:
-        L += [f"**Not yet run:** {', '.join(pending)}. No values are reported for these; nothing is estimated in their place.", ""]
+        L += [f"**Not in this table:** {', '.join(pending)}. These files were frozen before the Qwen3-8B run finished; its held-out results are "
+              "in the [technical report](TECHNICAL_REPORT.md) and `data/artifacts/qwen_heldout_results.json`.", ""]
     L += ["The Regan-inspired reconstruction is a public reconstruction of Professor Regan's documented framework, not his "
           "analyzer. It outputs no probability for every legal move, so move-level metrics are *not defined* for it; it is "
           "compared on the engine-first-move and engine-top-3 events, which every model predicts.", "",

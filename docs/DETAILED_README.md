@@ -1,4 +1,7 @@
-# MoveLens
+# MoveLens (earlier long-form README)
+
+> Kept for its step-by-step detail. It predates the finished Qwen3-8B evaluation, so "pending" below may be out of date. Current
+> results: [README](../README.md) and [technical report](TECHNICAL_REPORT.md).
 
 **Three ways to understand a chess move.** Statistics, language models, and human chess behavior on the same positions.
 (Repository and package names still say ChessAssistLens; only the public-facing name changed.)
@@ -8,7 +11,7 @@
 
 **Live:** https://chessassistlens.vercel.app is one page with four sections: **Statistical model**, **Qwen3-8B**, **Maia-3 79M** and **Compare**,
 plus a *Start the 7-minute demo* mode that steps through them. Three curated real positions are selectable. Everything else (methods, full
-results, provenance, the earlier detailed views) is behind **Methods**, **Full results** and **Earlier views**. Demo script: `docs/DEMO_SCRIPT.md`. Preparation guide and expected questions: `docs/STUDY_GUIDE.md`.
+results, provenance, the earlier detailed views) is behind **Methods**, **Full results** and **Earlier views**. Demo script: `docs/notes/DEMO_SCRIPT.md`. Preparation guide and expected questions: `docs/notes/STUDY_GUIDE.md`.
 
 Below the four sections: **5 Whole game** (projected vs actual engine matches over one held-out game, z by substitution level) and
 **6 Can these numbers be trusted?** (held-out calibration, clean-game z distribution, screening power, Maia by rating band, and a Qwen
@@ -49,7 +52,7 @@ Uncertainty: paired source-game cluster bootstrap, 2,000 resamples, held-out pre
   **B→C (Maia features) +0.0468 [+0.0395, +0.0536]**; C→D +0.0067 [+0.0025, +0.0110].
 * **Qwen3-8B-Base: no held-out result exists yet.** (Only the 7 MoveLens demo positions were scored locally, see `docs/methodology.md`; that is not an evaluation.) The scorer (`services/analyzer/qwen/`), frozen prompt, evaluation, hybrid system E and website
   slots are implemented and tested, but the 8B scoring run needs a ≥24 GB GPU (Modal GPUs require a payment method; see
-  `docs/CONTINUE_SESSION.md`). Everything Qwen-related shows *pending*; nothing is estimated. Whether Qwen adds value beyond the statistical
+  `docs/notes/CONTINUE_SESSION.md`). Everything Qwen-related shows *pending*; nothing is estimated. Whether Qwen adds value beyond the statistical
   and Maia signals is therefore **unanswered**.
 
 ## 5. Reproduce
@@ -93,8 +96,8 @@ See [docs/limitations.md](limitations.md): the baseline is not Regan's system; c
 cheating; Qwen is a general LLM and its likelihoods depend on tokenization/prompt; results depend on dataset and engine settings; classification performance is
 not proof of misconduct.
 
-Docs: [methodology](methodology.md) · [experiment protocol](experiment_protocol.md) · [limitations](limitations.md) · [demo script](DEMO_SCRIPT.md) ·
-[results](THREE_MODEL_RESULTS.md) · [status](STATUS.md).
+Docs: [methodology](methodology.md) · [experiment protocol](experiment_protocol.md) · [limitations](limitations.md) · [demo script](notes/DEMO_SCRIPT.md) ·
+[results](THREE_MODEL_RESULTS.md) · [status](notes/STATUS.md).
 
 ---
 
@@ -133,7 +136,7 @@ the explanation text is a deterministic template filled with already-computed va
 (`services/analyzer/explain/narrative.py`).
 
 Results: **[docs/RESULTS.md](RESULTS.md)** (generated from `data/artifacts/metrics.json`).
-Status: [docs/STATUS.md](STATUS.md). Deployment: [docs/DEPLOY.md](DEPLOY.md).
+Status: [docs/notes/STATUS.md](notes/STATUS.md). Deployment: [docs/DEPLOY.md](DEPLOY.md).
 
 ---
 
@@ -421,14 +424,14 @@ V1 environments are untouched.
 .venv-latent/Scripts/python -m pytest tests/latentlens && (cd apps/web && npm test && npm run build)
 ```
 
-GPU workflow on the CSE machines: [docs/LATENTLENS_CSE_RUNBOOK.md](LATENTLENS_CSE_RUNBOOK.md).
+GPU workflow on the CSE machines: [docs/notes/LATENTLENS_CSE_RUNBOOK.md](notes/LATENTLENS_CSE_RUNBOOK.md).
 
 ### Documentation
 
 - [docs/QWEN3_FROM_ZERO_TO_INTERNALS.md](QWEN3_FROM_ZERO_TO_INTERNALS.md): 42-topic study guide
-- [docs/LLM_MASTERY_CHECKLIST.md](LLM_MASTERY_CHECKLIST.md) and [answers](LLM_MASTERY_ANSWERS.md)
-- [docs/LATENTLENS_PROFESSOR_DEMO.md](LATENTLENS_PROFESSOR_DEMO.md): 5- and 10-minute demo scripts, likely questions
-- [docs/LATENTLENS_IMPLEMENTATION_PLAN.md](LATENTLENS_IMPLEMENTATION_PLAN.md): audit and design
+- [docs/notes/LLM_MASTERY_CHECKLIST.md](notes/LLM_MASTERY_CHECKLIST.md) and [answers](notes/LLM_MASTERY_ANSWERS.md)
+- [docs/notes/LATENTLENS_PROFESSOR_DEMO.md](notes/LATENTLENS_PROFESSOR_DEMO.md): 5- and 10-minute demo scripts, likely questions
+- [docs/notes/LATENTLENS_IMPLEMENTATION_PLAN.md](notes/LATENTLENS_IMPLEMENTATION_PLAN.md): audit and design
 
 ### Limitations
 
@@ -449,7 +452,7 @@ pipeline has produced results.
 next token?*, with three explanation levels (Story, Mechanics, Research) that keep the same example and step. Six labs
 (`/latent/labs`) cover RMSNorm vs LayerNorm, an attention microscope, RoPE, temperature and sampling, the KV cache and one
 training step. `/latent/demo` is a keyboard-controlled five-step presentation. Design, provenance rules and the learner
-tasks that still need real user testing: [docs/LATENTLENS_REDESIGN.md](LATENTLENS_REDESIGN.md).
+tasks that still need real user testing: [docs/notes/LATENTLENS_REDESIGN.md](notes/LATENTLENS_REDESIGN.md).
 
 **Branches.** `main` = the Version 1 snapshot (tag `v1-baseline`); `latentlens-v2` = Version 1 + the first LatentLens
 release (currently deployed); `latentlens-redesign` = this learning redesign, not deployed and not merged. Version 1 stays

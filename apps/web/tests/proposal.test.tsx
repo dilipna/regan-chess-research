@@ -30,15 +30,10 @@ describe("site phases", () => {
     expect(headerLinks(llm).at(-1)!.href).toBe("/latent/proposal");
     expect(PHASES[0].groups.flatMap((g) => g.links).some((l) => l.href.includes("proposal"))).toBe(false);
   });
-  it("renders a simple home: two phases, three starting points, the full index folded away", async () => {
+  it("renders a simple home: the question, the game, the findings, and the full index folded away", async () => {
     const h = text(await Home());
-    expect(h).toContain("A research project in two phases");
-    for (const p of PHASES) expect(h).toContain(p.plain);
-    for (const s of ["The 5-minute demo", "The proposed next experiment", "The Recall Microscope", "All pages, by phase"]) expect(h).toContain(s);
+    for (const s of ["Did a person or a machine choose this?", "Can you spot the human?", "What I found", "How it was built", "All pages, by phase"]) expect(h).toContain(s);
     for (const p of PHASES) for (const g of p.groups) for (const l of g.links) expect(h).toContain(l.label);
-    expect(h).toContain("diagnostic projection");
-    expect(h).toContain("0.820 to 0.873 ROC-AUC");
-    expect(h).toContain("held-out evaluation is still pending");
   });
   it("keeps the structure simple: five chess sections, four Phase 2 groups ending with the proposal", () => {
     expect(PHASES[0].groups.flatMap((g) => g.links)).toHaveLength(5);

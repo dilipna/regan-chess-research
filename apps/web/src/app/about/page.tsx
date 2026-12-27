@@ -10,7 +10,7 @@ const VIEWS: [string, string, string][] = [
   ["/present", "10-minute research demo", "The guided six-step presentation."],
   ["/research", "Research overview", "The earlier long-form overview: statistical modeling, Maia-3 and the LLM experiment on one featured position."],
   ["/compare", "Compare models", "One position, every legal move, original move vs controlled substitute."],
-  ["/examples", "Where the models disagree", "Six rule-selected held-out decisions and two reserved Qwen slots."],
+  ["/examples", "Where the models disagree", "Eight rule-selected held-out decisions."],
   ["/walkthrough", "Eight-step walkthrough", "The longer tour with evaluation and provenance detail."],
   ["/demo", "Hybrid demo", "The validated A/B/C/D hybrid experiment on prepared games."],
   ["/analyze", "Full game report", "Per-move report for a prepared game."],

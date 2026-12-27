@@ -68,5 +68,5 @@ resamples for both systems, with no refitting. Plan hash `58637622...` was froze
 ## Artifacts and provenance
 Every displayed number maps to a file listed on the site (Methodology, Research artifacts) or in `apps/web/src/components/three/summary.tsx`. Mapping of generic names to files:
 `qwen_vs_maia.json` = `three_model_move_prediction.json` + `three_model_assistance_results.json`; `ablation.json` = `metrics.json` (A/B/C/D) and
-`hybrid_E_results.json` (pending); `bootstrap_ci.json` = `paired_bootstrap.json` + `three_model_bootstrap.json`. The repository has no commit, so artifacts record
-timestamps, generator scripts and SHA-256 hashes instead of a commit hash (`three_model_provenance.json`).
+`hybrid_E_results.json` (pending); `bootstrap_ci.json` = `paired_bootstrap.json` + `three_model_bootstrap.json`. Artifacts record
+timestamps, generator scripts and SHA-256 hashes rather than a commit hash (`three_model_provenance.json`).

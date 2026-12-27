@@ -133,8 +133,8 @@ function Step({ i, d }: { i: number; d: WalkthroughData }) {
             <li><span className="font-medium text-ink">Metric:</span> ROC-AUC of each model&apos;s pre-registered score. 95% intervals from a source-game cluster bootstrap ({d.paired.n_boot.toLocaleString()} resamples, no refitting).</li>
           </ul>
           <figure className="rounded-md border border-rule bg-paper p-4">
-            <CIPlot rows={rows} min={0.5} max={0.9} ticks={[0.5, 0.6, 0.7, 0.8, 0.9]} label="ROC-AUC with 95% bootstrap interval for each single-model score" />
-            <figcaption className="mt-2 text-[12px] text-ink-3">Source: three_model_assistance_results.json. Substitutes are engine first lines by construction, which favours engine-match statistics such as z(top-1).</figcaption>
+            <CIPlot rows={rows} min={0.3} max={0.9} ticks={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]} label="ROC-AUC with 95% bootstrap interval for each single-model score; 0.5 is guessing" />
+            <figcaption className="mt-2 text-[12px] text-ink-3">Source: three_model_assistance_results.json. Substitutes are engine first lines by construction, which favours engine-match statistics such as z(top-1). Below 0.5 means the score points the wrong way: Qwen finds engine moves less surprising than human ones.</figcaption>
           </figure>
         </div>
       );
@@ -144,7 +144,7 @@ function Step({ i, d }: { i: number; d: WalkthroughData }) {
         const k = `${c.from}→${c.to}`;
         return { label: DELTA_LABEL[k].label, sub: DELTA_LABEL[k].sub, est: c.delta, lo: c.ci95[0], hi: c.ci95[1], color: c.to === "C_sf_maia" ? MODEL_META.M.color : "var(--ink-3)", emphasis: c.to === "C_sf_maia" };
       });
-      rows.push({ label: "D → + Qwen", sub: "+ Qwen-derived features", pending: "pending — Qwen evaluation not yet run" });
+      rows.push({ label: "D → + Qwen", sub: "+ Qwen-derived features", pending: "not run: needs Qwen scores on the training games" });
       return (
         <div className="space-y-4">
           <h2 className="font-serif text-[26px] font-semibold text-ink">Incremental value of each added signal</h2>
@@ -156,7 +156,7 @@ function Step({ i, d }: { i: number; d: WalkthroughData }) {
             </figcaption>
           </figure>
           <Prose>{maiaNote(d.paired.comparisons)} This is a historical Maia result from the earlier experiment; it is not evidence about Qwen.</Prose>
-          <QwenPending scored={d.qwenScored} total={d.testPositions} />
+          {!qwenOk && <QwenPending scored={d.qwenScored} total={d.testPositions} />}
         </div>
       );
     }
@@ -176,7 +176,7 @@ function Step({ i, d }: { i: number; d: WalkthroughData }) {
             <Link href="/results" className="font-medium text-ink underline underline-offset-2">Results</Link> for every table.</Prose>
           <ArtifactList />
           <div className="rounded-md border border-rule bg-paper-2 p-3 text-[12.5px] leading-relaxed text-ink-2">
-            Models: Qwen/Qwen3-8B-Base @ {d.demo.models.Q.revision.slice(0, 8)} (prompt hash {d.demo.models.Q.prompt_hash.slice(0, 8)}…, scoring pending) · Maia-3 79M @ {d.demo.models.M.revision.slice(0, 8)} ·
+            Models: Qwen/Qwen3-8B-Base @ {d.demo.models.Q.revision.slice(0, 8)} (prompt hash {d.demo.models.Q.prompt_hash.slice(0, 8)}…{qwenOk ? "" : ", scoring pending"}) · Maia-3 79M @ {d.demo.models.M.revision.slice(0, 8)} ·
             Stockfish 19, depth 12, MultiPV 5 · analysis plan frozen before test evaluation.
           </div>
         </div>

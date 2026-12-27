@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import tempfile
 import time
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -25,7 +26,7 @@ MEM = ROOT / "results" / "latentlens" / "memorization"
 TEMPLATE = ROOT / "docs" / "report" / "TECHNICAL_REPORT.template.md"
 OUT_MD = ROOT / "docs" / "TECHNICAL_REPORT.md"
 OUT_PDF = ROOT / "docs" / "TECHNICAL_REPORT.pdf"
-FINDINGS = ROOT / "docs" / "report" / "README_findings.template.md"
+README_BLOCKS = {name: ROOT / "docs" / "report" / f"README_{name}.template.md" for name in ("summary", "findings")}
 README = ROOT / "README.md"
 REPO_URL = "https://github.com/dilipna/regan-chess-research/blob/HEAD"
 
@@ -42,8 +43,13 @@ def ci3(c):
     return f"[{c[0]:.3f}, {c[1]:.3f}]"
 
 
+def half_up(x: float, d: int) -> str:
+    """Round exact halves up (5 of 400 = 1.25% prints as 1.3%); float formatting would print 1.2%."""
+    return str(Decimal(str(round(x, 9))).quantize(Decimal(1).scaleb(-d), rounding=ROUND_HALF_UP))
+
+
 def pct(x, d=1):
-    return f"{100 * x:.{d}f}%"
+    return f"{half_up(100 * x, d)}%"
 
 
 def cip(c, d=1):
@@ -99,6 +105,19 @@ def values() -> dict[str, str]:
     shap = m["shap_global"]["classifier"]
     for i in range(3):
         V[f"shap{i + 1}"] = shap[i]["feature"]
+
+    # ---- README summary: the same numbers the home page shows (experiments/41 collects them from the artifacts)
+    home = load(ROOT / "apps" / "web" / "public" / "data" / "home.json")
+    V["spot_n"] = f"{home['spot']['positions']:,}"
+    V["spot_M"], V["spot_Q"] = pct(home["spot"]["maia"]), pct(home["spot"]["qwen"])
+    text = home["text"]
+    V["home_text_human"], V["home_text_machine"] = f"{text['human_docs']:,}", f"{text['machine_docs']:,}"
+    V["home_text_fpr"], V["home_fdg_fpr"] = pct(text["ours"]["fpr"]), pct(text["fast_detectgpt"]["fpr"])
+    V["home_text_tpr"], V["home_fdg_tpr"] = pct(text["ours"]["tpr"]), pct(text["fast_detectgpt"]["tpr"])
+    bins = {b["label"]: b["diff"] for b in home["thinking"]["bins"]}
+    V["home_fast"], V["home_slow"] = half_up(100 * bins["< 2 s"], 1), half_up(-100 * bins["30–60 s"], 1)
+    V["home_share"] = pct(home["thinking"]["share_explained"], 0)
+    V["home_think_n"] = f"{home['thinking']['positions']:,}"
 
     pb = load(ART / "paired_bootstrap.json")
     V["pb_n_boot"] = f"{pb['n_boot']:,}"
@@ -411,14 +430,15 @@ def main() -> None:
               "result artifacts. Edit the template, not this file. -->\n\n")
     OUT_MD.write_text(header + md, encoding="utf-8")
     print("wrote", OUT_MD.relative_to(ROOT))
-    block = fill(FINDINGS.read_text(encoding="utf-8"), values()).strip()
     readme = README.read_text(encoding="utf-8")
-    readme, n = re.subn(r"(<!-- findings:begin[^>]*-->\n).*?(<!-- findings:end -->)",
-                        lambda mo: mo.group(1) + block + "\n" + mo.group(2), readme, flags=re.S)
-    if n != 1:
-        raise SystemExit("README findings markers not found")
+    for name, template in README_BLOCKS.items():
+        block = fill(template.read_text(encoding="utf-8"), values()).strip()
+        readme, n = re.subn(rf"(<!-- {name}:begin[^>]*-->\n).*?(<!-- {name}:end -->)",
+                            lambda mo: mo.group(1) + block + "\n" + mo.group(2), readme, flags=re.S)
+        if n != 1:
+            raise SystemExit(f"README {name} markers not found")
     README.write_text(readme, encoding="utf-8")
-    print("updated", README.relative_to(ROOT), "key findings")
+    print("updated", README.relative_to(ROOT), "summary and findings")
     if args.pdf:
         build_pdf(md)
 

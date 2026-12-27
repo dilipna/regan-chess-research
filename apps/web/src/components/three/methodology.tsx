@@ -41,7 +41,7 @@ export function ThreeMethodology({ H }: { H: (p: { id: string; children: React.R
       </ul>
       <KV rows={[
         ["Qwen checkpoint", q ? `${q.model_id} @ ${q.revision}` : "—"],
-        ["Qwen status", q ? (q.status === "ok" ? "scored" : "held-out run pending (needs a cloud GPU); 7 demo positions scored locally") : "—"],
+        ["Qwen status", q ? (q.status === "ok" ? "scored" : "not scored") : "—"],
         ["Prompt SHA-256 (Regan-aligned)", <span key="p" className="break-all">{q?.prompt_hash ?? "—"}</span>],
         ["Maia-3 79M", demo ? `${demo.models.M.checkpoint} @ ${demo.models.M.revision}` : "—"],
         ["Analysis plan", mp ? `${mp.generator.plan_version}, SHA-256 ${mp.generator.plan_sha256.slice(0, 16)}… (frozen before test evaluation)` : "—"],

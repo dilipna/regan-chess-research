@@ -42,7 +42,7 @@ export const PHASES: Phase[] = [
         { href: "/latent/professor", label: "Professor demo", blurb: "The 5 to 7 minute walkthrough: inside Qwen, one real trace, the 14B vs ~27B question.", key: true },
         { href: "/latent/recall", label: "Recall Microscope", blurb: "The correct next word's rank at every layer, recorded on Qwen3-8B-Base.", key: true },
         { href: "/latent/glassbox", label: "Glass Box", blurb: "One real block re-computed from recorded numbers." },
-        { href: "/latent/research", label: "Research workspace", blurb: "Layerwise probes, controls, and what is still pending." },
+        { href: "/latent/research", label: "Research workspace", blurb: "Layerwise probes, controls, and what is still open." },
         { href: "/latent/methods", label: "Methods", blurb: "Provenance, precision checks and wording rules." },
       ] },
       { title: "Understand the model", links: [

@@ -1,7 +1,7 @@
 # LLM mastery checklist: answer key
 
 Answers to [LLM_MASTERY_CHECKLIST.md](LLM_MASTERY_CHECKLIST.md). Each one should be explainable in your own words; if an
-answer surprises you, return to the matching topic in [QWEN3_FROM_ZERO_TO_INTERNALS.md](QWEN3_FROM_ZERO_TO_INTERNALS.md).
+answer surprises you, return to the matching topic in [QWEN3_FROM_ZERO_TO_INTERNALS.md](../QWEN3_FROM_ZERO_TO_INTERNALS.md).
 
 <details><summary>A. Tokens and embeddings</summary>
 

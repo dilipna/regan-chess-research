@@ -33,7 +33,7 @@ POWER = [("regan_primary_conformal", "Regan z (pre-specified)"), ("regan_asd_con
 
 
 def pc(x, d=1):
-    return f"{100 * x:.{d}f}%"
+    return f"{br.half_up(100 * x, d)}%"
 
 
 def load(tag):

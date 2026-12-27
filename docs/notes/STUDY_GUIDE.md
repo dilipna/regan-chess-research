@@ -1,6 +1,6 @@
 # How to ace the MoveLens demo: what to learn, in order
 
-Site: https://chessassistlens.vercel.app. Script with timings: `docs/DEMO_SCRIPT.md`. Every number below comes from the files on the site
+Site: https://chessassistlens.vercel.app. Script with timings: `docs/notes/DEMO_SCRIPT.md`. Every number below comes from the files on the site
 (`movelens_demo.json`, `regan_checks.json`, `three_model_*.json`, `paired_bootstrap.json`). Study in this order; each step builds on the last.
 
 ---
@@ -92,7 +92,7 @@ replayed). Uncertainty: 2,000 bootstrap resamples **of source games** (moves wit
 
 ## Step 7 (20 min): rehearse the click path twice
 
-`docs/DEMO_SCRIPT.md`. Practise switching examples in the Compare step (Example 2 and 3) and the 20% / 40% / subtle buttons in step 5.
+`docs/notes/DEMO_SCRIPT.md`. Practise switching examples in the Compare step (Example 2 and 3) and the 20% / 40% / subtle buttons in step 5.
 If the internet fails: on your laptop, `cd apps/web && npm run build && npm start`, then open http://localhost:3000 (everything is static).
 
 ---

@@ -21,7 +21,7 @@ export default async function ResultsPage() {
       <PageHeader
         eyebrow="Results"
         title="Two questions, the same held-out decisions"
-        lede="The direct comparison of the predictive approaches comes first. Every number is read from the exported result files. The held-out LLM (Qwen3-8B-Base) evaluation has not been run yet and is not part of these tables; seven demo positions scored locally appear on the home page only."
+        lede="The direct comparison of the predictive approaches comes first. Every number is read from the exported result files. All three models were scored on the same 12,863 held-out positions."
       >
         <Prov kind="finding" />
       </PageHeader>

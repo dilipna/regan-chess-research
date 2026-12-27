@@ -25,7 +25,7 @@ export function Methods({ arch, metadata, streaming }: { arch: Architecture; met
   return (
     <div className="grid gap-14">
       <section>
-        <SectionHead n={13} kicker="Methods" title="How every number on these pages was produced" />
+        <SectionHead level={1} n={13} kicker="Methods" title="How every number on these pages was produced" />
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel title="Model and software">
             <div className="scroll-x"><table className="table-lab [&_td]:[overflow-wrap:anywhere]"><tbody>
@@ -78,7 +78,7 @@ python scripts/latentlens/run_recall_analysis.py --loader stream \\
   --input scripts/latentlens/passages/control_original.txt --name "Original control paragraph (unpublished)"
 python scripts/latentlens/verify_streaming.py
 python scripts/latentlens/export_web_artifacts.py`}</pre>
-            <p className="mt-2 text-[12px] text-ink-3">Full GPU workflow for the university machines: docs/LATENTLENS_CSE_RUNBOOK.md.</p>
+            <p className="mt-2 text-[12px] text-ink-3">Full GPU workflow for the university machines: docs/notes/LATENTLENS_CSE_RUNBOOK.md.</p>
           </Panel>
           <Panel title="Artifacts (JSON)">
             <ul className="grid gap-1 text-[13px]">{files.map(([k, p]) => (
