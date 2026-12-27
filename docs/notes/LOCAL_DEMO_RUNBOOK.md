@@ -36,8 +36,7 @@ If the build is missing or broken, `npm run dev` also works (slower first page l
 
 Screenshots of every section of the professor flow, the proposed experiment, the home page and the Recall
 Microscope are in `docs/notes/regan-demo-backup/` (`section-1.png` to `section-9.png`, `proposed-experiment.png`,
-`home-phases.png`, `recall-microscope.png`). The spoken script is
-`docs/notes/REGAN_5_MINUTE_DEMO.md`.
+`home-phases.png`, `recall-microscope.png`).
 
 ## Online
 

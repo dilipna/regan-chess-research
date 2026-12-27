@@ -1,12 +1,12 @@
 # Professor Regan technical walkthrough
 
 For the meeting on 2026-10-20. Route: `/latent/professor` (nine sections, arrow keys to move). The spoken script
-is in `REGAN_5_MINUTE_DEMO.md`; the meeting checklist is in `REGAN_MEETING_2026-10-20.md`. Every number on screen
+and meeting checklist are private notes kept outside this repository. Every number on screen
 is labelled recorded, professor-reported, hypothesis, or pending.
 
 ## 60-second version
 
-See `REGAN_5_MINUTE_DEMO.md` (60-second version). In short: after our last meeting I studied Qwen's internals; I can
+In short: after our last meeting I studied Qwen's internals; I can
 now name the exact capture points for a latent state (the residual stream after each block, before or after
 RMSNorm); I instrumented one real Qwen3-8B trace; your 14B vs ~27B result suggests a layerwise comparison; I want to
 reproduce your scripts first.
