@@ -50,8 +50,8 @@ Confidence intervals, controls and the less flattering results are in [All findi
   ([`qwen_packed_verification.json`](data/artifacts/qwen_packed_verification.json)): on **Qwen3-0.6B** in float32 it
   matches independent full forward passes to 7.5 × 10⁻⁵ nats. On **Qwen3-8B**, the mixed-precision mode used for the
   run (bf16 matmuls, float32 residual stream) differs from the same scorer in float32 by 0.08 nats per move on average
-  (1.4 at most), about half the average error of pure bf16 (0.14). Throughput: ~2,000–3,000
-  positions per hour on an RTX 3050 Ti Laptop GPU.
+  (1.4 at most), about half the average error of pure bf16 (0.14). The full held-out run,
+  12,863 positions, took 9.2 hours on an RTX 3050 Ti Laptop GPU.
 - **Logit lens at every layer, for 4 model sizes, in one weight pass each.** Diagnostic projections are computed inside
   layer hooks, so no per-layer hidden states are stored ([`run_memorization_scaling.py`](scripts/latentlens/run_memorization_scaling.py)).
 - **Statistical model.** Logistic difficulty model + Elo × difficulty projection table with variance-inflated z-scores
