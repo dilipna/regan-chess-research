@@ -193,7 +193,7 @@ describe("Version 1 preservation and copy rules", () => {
   });
   it("the site navigation offers both phases and the sitemap lists the new routes", () => {
     expect(readFileSync(path.join(WEB, "src", "components", "site", "nav.tsx"), "utf-8")).toContain("PHASES.map");
-    expect(PHASES.map((p) => [p.n, p.home])).toEqual([[1, "/chess"], [2, "/latent/professor"]]);
+    expect(PHASES.map((p) => [p.n, p.home])).toEqual([[1, "/chess"], [2, "/latent/recall"]]);
     const sm = readFileSync(path.join(WEB, "src", "app", "sitemap.ts"), "utf-8");
     for (const r of ["/latent", "/latent/learn", "/latent/research", "/latent/recall", "/latent/methods", "/latent/demo"]) expect(sm).toContain(`"${r}"`);
   });

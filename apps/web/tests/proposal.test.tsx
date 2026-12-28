@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
@@ -22,22 +22,26 @@ describe("site phases", () => {
       expect(l.n.startsWith(`${p.n}.`)).toBe(true);
     }
   });
-  it("places the proposed approach as the last subsection of Phase 2, and in the Phase 2 header last", () => {
-    const llm = PHASES[1];
-    const links = llm.groups.flatMap((g) => g.links);
-    expect(links.at(-1)!.href).toBe("/latent/proposal");
-    expect(links.at(-1)!.n).toBe(`2.${links.length}`);
-    expect(headerLinks(llm).at(-1)!.href).toBe("/latent/proposal");
-    expect(PHASES[0].groups.flatMap((g) => g.links).some((l) => l.href.includes("proposal"))).toBe(false);
+  it("keeps the meeting pages out of the navigation and the sitemap, while their addresses still work", () => {
+    const hidden = ["/latent/professor", "/latent/proposal"];
+    const sitemap = readFileSync(path.join(APP, "sitemap.ts"), "utf-8");
+    for (const p of PHASES) {
+      expect(hidden).not.toContain(p.home);
+      for (const l of p.groups.flatMap((g) => g.links)) expect(hidden).not.toContain(l.href);
+    }
+    for (const r of hidden) {
+      expect(sitemap).not.toContain(`"${r}"`);
+      expect(existsSync(path.join(APP, r.slice(1), "page.tsx"))).toBe(true);
+    }
   });
   it("renders a simple home: the question, the game, the findings, and the full index folded away", async () => {
     const h = text(await Home());
     for (const s of ["Did a person or a machine choose this?", "Can you spot the human?", "What I found", "How it was built", "All pages, by phase"]) expect(h).toContain(s);
     for (const p of PHASES) for (const g of p.groups) for (const l of g.links) expect(h).toContain(l.label);
   });
-  it("keeps the structure simple: five chess sections, four Phase 2 groups ending with the proposal", () => {
+  it("keeps the structure simple: five chess sections, three Phase 2 groups", () => {
     expect(PHASES[0].groups.flatMap((g) => g.links)).toHaveLength(5);
-    expect(PHASES[1].groups.map((g) => g.title)).toEqual(["Research", "Understand the model", "Study material", "Next step"]);
+    expect(PHASES[1].groups.map((g) => g.title)).toEqual(["Research", "Understand the model", "Study material"]);
   });
   it("keeps the header short: only key pages", () => {
     for (const p of PHASES) expect(headerLinks(p).length).toBeLessThanOrEqual(4);

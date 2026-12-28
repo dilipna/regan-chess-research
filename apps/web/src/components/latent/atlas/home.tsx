@@ -126,7 +126,7 @@ export function Doors() {
         ))}
       </div>
       <p className="mt-6 text-[13px] text-ink-4">
-        Everything else, including the Storybook, labs, research and professor mode, is under <span className="text-ink-3">More</span> in the top bar.
+        Everything else, including the Storybook, labs and research, is under <span className="text-ink-3">More</span> in the top bar.
       </p>
     </section>
   );

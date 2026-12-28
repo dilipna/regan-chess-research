@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProfessorMode } from "@/components/latent/professor/professor-mode";
 import { loadLatent } from "@/lib/latent/data";
 
-export const metadata: Metadata = { title: "Professor mode: Qwen recall, layer by layer", description: "Qwen3-8B-Base internals, one recorded trace, and a proposed layerwise comparison for Professor Regan's 14B vs ~27B recall observation." };
+export const metadata: Metadata = { title: "Professor mode: Qwen recall, layer by layer", description: "Qwen3-8B-Base internals, one recorded trace, and a proposed layerwise comparison for Professor Regan's 14B vs ~27B recall observation.", robots: { index: false } };
 
 export default async function ProfessorPage() {
   const d = await loadLatent();

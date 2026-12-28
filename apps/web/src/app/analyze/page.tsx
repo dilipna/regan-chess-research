@@ -14,7 +14,7 @@ export default async function AnalyzePage() {
       <PageHeader
         eyebrow="Full game report"
         title="Inspect a game move by move"
-        lede="Open one of the three prepared studies (precomputed; no server needed), or run live analysis on your own PGN. For every move you see how strong it is, its model-estimated human plausibility, how hard the position was, and how the whole game compares with expectation."
+        lede={`${process.env.NEXT_PUBLIC_API_URL ? "Open one of the three prepared studies (precomputed; no server needed), or run live analysis on your own PGN." : "One real game, analyzed three ways: as played, and with engine moves swapped in."} For every move you see how strong it is, its model-estimated human plausibility, how hard the position was, and how the whole game compares with expectation.`}
       />
       <DataProvider value={data}>
         <AnalyzeShell />

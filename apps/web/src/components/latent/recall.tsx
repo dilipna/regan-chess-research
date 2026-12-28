@@ -7,7 +7,7 @@ import { PATHS } from "@/lib/latent/paths";
 import { fmtInt, fmtProb, showTok } from "@/lib/latent/toy";
 import type { Recall, RecallPassage, RecallPrecision } from "@/lib/latent/types";
 import { LineChart, SERIES } from "./charts";
-import { Callout, Measured, Panel, SectionHead } from "./shell";
+import { Callout, Measured, Panel } from "./shell";
 import { Prov } from "./kit";
 
 export function useRecall() {
@@ -154,35 +154,5 @@ export function RecallMicroscope({ precision }: { precision?: RecallPrecision })
         last residual only. A low rank at depth 20 shows that the true token is already linearly readable in that direction, not that the model has &quot;decided&quot;.
       </Callout>
     </div>
-  );
-}
-
-export function FutureComparison({ nLayers }: { nLayers: number }) {
-  return (
-    <section className="mt-14">
-      <SectionHead kicker="Prepared, not run" title="Comparing model sizes: same final recall, different trajectories?">
-        Professor Regan observed that a ~27B Qwen model and an older ~14B model reach almost the same recall rate (about 86.3%) on a famous speech. Final recall alone cannot show
-        whether the two models get there the same way. LatentLens can compare them on relative depth (block / number of blocks) once both are run with the same script.
-      </SectionHead>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Panel title="What would be compared">
-          <ul className="list-disc space-y-1 pl-5 text-[13.5px] text-ink-2">
-            <li>true-token rank by relative depth, and top-token identity by relative depth</li>
-            <li>depth at which the prediction stabilizes</li>
-            <li>activation RMS by depth, prediction margin and entropy</li>
-            <li>tokenizer differences (the same text can have different token counts)</li>
-            <li>bf16 vs fp32 sensitivity of the recall rate itself</li>
-          </ul>
-        </Panel>
-        <Panel title="How to run it">
-          <pre tabIndex={0} aria-label="Commands for a future model comparison" className="scroll-x rounded border border-rule bg-paper-2 p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-ink-2">{`python scripts/latentlens/run_recall_analysis.py --model <model A> \\
-    --loader full --input speech.txt --no-store-text --out A.json
-python scripts/latentlens/run_recall_analysis.py --model <model B> \\
-    --loader full --input speech.txt --no-store-text --out B.json
-python scripts/latentlens/compare_recall_models.py A.json B.json`}</pre>
-          <p className="mt-2 text-[12px] text-ink-3">Model ids are left open on purpose: LatentLens does not assume which checkpoints Professor Regan used. Nothing is downloaded automatically. Only Qwen3-8B-Base ({nLayers} blocks) has been run so far.</p>
-        </Panel>
-      </div>
-    </section>
   );
 }

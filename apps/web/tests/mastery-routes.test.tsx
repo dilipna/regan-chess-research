@@ -21,7 +21,7 @@ describe("/latent home", () => {
   });
   it("keeps the project overview at /latent/project", async () => {
     const h = text(await LatentProject());
-    for (const s of ["Understand modern AI from the inside out.", "Storybook", "Mastery", "Security", "Research", "Professor mode", "Intuition", "Mechanism", "System"]) expect(h).toContain(s);
+    for (const s of ["Understand modern AI from the inside out.", "Storybook", "Mastery", "Security", "Research", "Recall Microscope", "Intuition", "Mechanism", "System"]) expect(h).toContain(s);
   });
 });
 

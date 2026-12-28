@@ -1,6 +1,7 @@
 """Collect the few numbers the website's home page shows, from the result files (additive; computes nothing new).
 
-Output: apps/web/public/data/home.json. tests/test_home_export.py checks every value against its source file.
+Outputs: apps/web/public/data/home.json and memory_sizes.json (the four-size comparison on the Recall page).
+tests/test_home_export.py checks every value against its source file.
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "data" / "artifacts"
 MEM = ROOT / "results" / "latentlens" / "memorization" / "summary.json"
 OUT = ROOT / "apps" / "web" / "public" / "data" / "home.json"
+SIZES = OUT.with_name("memory_sizes.json")
+DEPTH_STEPS = 20  # the depth curves are read every 5% of a model's blocks
 
 
 def load(p: Path) -> dict:
@@ -69,6 +72,29 @@ def build() -> dict:
     }
 
 
+def build_sizes() -> dict:
+    mem = load(MEM)
+
+    def at_depth(curve: list, share: float) -> float:
+        """The reading after the last block at or below this share of the model's depth (no interpolation)."""
+        return [rate for depth, rate in curve if depth <= share + 1e-9][-1]
+
+    def tier(t: dict) -> dict:
+        return {"recall": t["top1_recall_mean"], "ci95": t["top1_recall_ci95"]}
+
+    return {
+        "generator": "experiments/41_export_home.py",
+        "sources": len(mem["models"][0]["tiers"]["famous"]["top1_recall_by_source"]),
+        "models": [{
+            "model": m["model_id"].split("/")[-1].replace("-Base", ""), "blocks": m["n_layers"],
+            "famous": tier(m["tiers"]["famous"]), "deep": tier(m["tiers"]["deep"]), "original": tier(m["tiers"]["original"]),
+            "famous_by_depth": [at_depth(m["tiers"]["famous"]["top1_rate_by_relative_depth"], k / DEPTH_STEPS)
+                                for k in range(DEPTH_STEPS + 1)],
+        } for m in mem["models"]],
+    }
+
+
 if __name__ == "__main__":
-    OUT.write_text(json.dumps(build(), separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
-    print("wrote", OUT.relative_to(ROOT))
+    for path, data in ((OUT, build()), (SIZES, build_sizes())):
+        path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
+        print("wrote", path.relative_to(ROOT))

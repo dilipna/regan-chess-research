@@ -33,8 +33,8 @@ export function ProjectMap() {
         ))}
       </ol>
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-rule bg-paper-2/60 p-4">
-        <span className="text-[15px] text-ink-2"><strong className="text-ink">Professor mode:</strong> a concise technical walkthrough of Qwen3-8B internals, normalization, latent states and the Recall Microscope.</span>
-        <Link href="/latent/professor" className="ml-auto rounded-lg bg-ink px-4 py-2 text-[14.5px] font-medium text-paper">Open professor mode →</Link>
+        <span className="text-[15px] text-ink-2"><strong className="text-ink">Recall Microscope:</strong> what Qwen3 recites from memory at four sizes, and at which layer the right word appears.</span>
+        <Link href="/latent/recall" className="ml-auto rounded-lg bg-ink px-4 py-2 text-[14.5px] font-medium text-paper">Open the Recall Microscope →</Link>
         <Link href="/latent/review" className="rounded-lg border border-rule-strong px-4 py-2 text-[14.5px] text-ink">Daily review</Link>
       </div>
     </section>

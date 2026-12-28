@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Examples } from "@/components/analyze/examples";
 import { Segmented } from "@/components/site/atoms";
 import { Disclaimer } from "@/components/site/disclaimer";
+import { API_URL } from "@/lib/data";
 import { AnalyzeClient } from "./analyze-client";
 
 /** Tab and example selection live in local state (so the default study is in the static HTML);
@@ -14,7 +15,7 @@ export function AnalyzeShell() {
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync from the URL
-    if (q.get("tab") === "upload") setTab("upload");
+    if (API_URL && q.get("tab") === "upload") setTab("upload");
     if (q.get("demo")) setDemo(q.get("demo"));
   }, []);
   const sync = (t: string, d: string | null) => {
@@ -30,15 +31,17 @@ export function AnalyzeShell() {
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-        <Segmented
-          label="Source"
-          value={tab}
-          onChange={showTab}
-          options={[
-            { value: "examples", label: "Prepared studies (offline)" },
-            { value: "upload", label: "Live analysis (upload PGN)" },
-          ]}
-        />
+        {API_URL ? (
+          <Segmented
+            label="Source"
+            value={tab}
+            onChange={showTab}
+            options={[
+              { value: "examples", label: "Prepared studies (offline)" },
+              { value: "upload", label: "Live analysis (upload PGN)" },
+            ]}
+          />
+        ) : <span />}
         <Disclaimer compact className="max-w-xl" />
       </div>
       <p className="mb-8 max-w-3xl text-[12.5px] leading-relaxed text-ink-3">

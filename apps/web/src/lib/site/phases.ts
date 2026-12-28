@@ -29,19 +29,18 @@ export const PHASES: Phase[] = [
         { href: "/results", label: "Results", blurb: "Held-out results and ablations.", key: true },
         { href: "/methodology", label: "Methods", blurb: "Data, models, metrics and reproducibility.", key: true },
         { href: "/examples", label: "Disagreements", blurb: "Positions where the models disagree most." },
-        { href: "/analyze", label: "Analyze a game", blurb: "Run the report on a PGN." },
+        { href: "/analyze", label: "Game reports", blurb: "Move-by-move reports on one real game, with and without engine help." },
       ] },
     ]),
   },
   {
-    id: "llm", n: 2, label: "LLMs", name: "LatentLens", home: "/latent/professor", plain: "Inside the model",
+    id: "llm", n: 2, label: "LLMs", name: "LatentLens", home: "/latent/recall", plain: "Inside the model",
     question: "When a language model recalls a text it has memorized, where inside the model does the right next word appear?",
     status: "In progress",
     groups: number(2, [
       { title: "Research", links: [
-        { href: "/latent/professor", label: "Professor demo", blurb: "The 5 to 7 minute walkthrough: inside Qwen, one real trace, the 14B vs ~27B question.", key: true },
-        { href: "/latent/recall", label: "Recall Microscope", blurb: "The correct next word's rank at every layer, recorded on Qwen3-8B-Base.", key: true },
-        { href: "/latent/glassbox", label: "Glass Box", blurb: "One real block re-computed from recorded numbers." },
+        { href: "/latent/recall", label: "Recall Microscope", blurb: "What four model sizes recite, and at which layer the right word appears.", key: true },
+        { href: "/latent/glassbox", label: "Glass Box", blurb: "One real block re-computed from recorded numbers.", key: true },
         { href: "/latent/research", label: "Research workspace", blurb: "Layerwise probes, controls, and what is still open." },
         { href: "/latent/methods", label: "Methods", blurb: "Provenance, precision checks and wording rules." },
       ] },
@@ -64,15 +63,12 @@ export const PHASES: Phase[] = [
         { href: "/latent/security", label: "AI security", blurb: "Threat models and attacks on LLM systems." },
         { href: "/latent/security/labs", label: "Security labs", blurb: "Ten labs on a deterministic simulator." },
       ] },
-      { title: "Next step", links: [
-        { href: "/latent/proposal", label: "Proposed experiment", blurb: "Explaining the 14B → ~27B recall plateau: from final recall to layerwise recall trajectories.", key: true },
-      ] },
     ]),
   },
 ];
 
 /** The few subsections shown in the header (marked key), in index order; everything else is in the home page's
- *  full index. Phase 2's proposal is the last subsection, so it is also last here. */
+ *  full index. The meeting pages (/latent/professor, /latent/proposal) are deliberately in neither. */
 export const headerLinks = (p: Phase) => p.groups.flatMap((g) => g.links).filter((l) => l.key);
 
 export function phaseOf(path: string): Phase | null {

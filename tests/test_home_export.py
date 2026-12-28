@@ -23,6 +23,14 @@ def test_home_json_matches_the_result_files():
     assert json.loads(mod.OUT.read_text(encoding="utf-8")) == json.loads(json.dumps(mod.build()))
 
 
+def test_memory_sizes_match_the_result_file():
+    mod = _load("41_export_home")
+    saved = json.loads(mod.SIZES.read_text(encoding="utf-8"))
+    assert saved == json.loads(json.dumps(mod.build_sizes()))
+    for m in saved["models"]:  # the last depth reading is the model's own output
+        assert m["famous_by_depth"][-1] == pytest.approx(m["famous"]["recall"])
+
+
 def test_spot_the_human_copies_are_identical():
     a = json.loads((ROOT / "data/artifacts/spot_the_human.json").read_text(encoding="utf-8"))
     b = json.loads((ROOT / "apps/web/public/data/spot_the_human.json").read_text(encoding="utf-8"))
