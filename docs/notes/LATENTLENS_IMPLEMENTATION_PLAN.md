@@ -52,7 +52,7 @@ results/latentlens/qwen3-8b/        committed compact artifacts (JSON); large ac
 tests/latentlens/                   Python tests (skip cleanly where torch/transformers are unavailable)
 apps/web/tests/latent.test.tsx      web tests
 docs/QWEN3_FROM_ZERO_TO_INTERNALS.md, LLM_MASTERY_CHECKLIST.md, LLM_MASTERY_ANSWERS.md,
-docs/notes/LATENTLENS_PROFESSOR_DEMO.md, LATENTLENS_CSE_RUNBOOK.md
+docs/notes/LATENTLENS_CSE_RUNBOOK.md
 ```
 
 ### Model execution design
@@ -93,7 +93,7 @@ P15 PCA · P16 adapter interface for further models.
 | bf16 numerics | RMSNorm and softmax already run in fp32 inside Qwen3; streamed vs full equivalence tested in fp32 on 0.6B; dtype recorded in metadata. |
 | Logit lens misread as "the model's prediction at layer k" | Always labelled "intermediate diagnostic projection"; final-layer identity with real logits is asserted. |
 | Overclaiming from probes / PCA | Fixed wording rules (brief section 48), layer selection on validation only, test evaluated once, random-label and length/token-count controls. |
-| Copyrighted recall passages (e.g. the MLK speech) | Not bundled. Demo uses the Gettysburg Address (public domain) and an original control paragraph; any text file can be passed on the command line. |
+| Copyrighted recall passages | Not bundled. Demo uses the Gettysburg Address (public domain) and an original control paragraph; any text file can be passed on the command line. |
 | V1 regressions | V1 tests at each milestone; `git diff v1-baseline` audit at the end. |
 
 ## 6. Files expected to change

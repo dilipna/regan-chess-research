@@ -55,5 +55,5 @@ Forty questions that test understanding, not vocabulary. Answer each out loud or
 36. What does a shuffled-label probe test, and what result would worry you?
 37. If a length-only baseline matches the best hidden-state probe, how should the probe result be reinterpreted?
 38. Why can PCA show no visible clusters while a linear probe reaches high accuracy?
-39. Two models reach the same final recall rate (86.3%). Give three internal measurements that could still differ, and one reason the recall rates themselves might not be directly comparable.
+39. Two models reach the same final recall rate. Give three internal measurements that could still differ, and one reason the recall rates themselves might not be directly comparable.
 40. Why can GPT, Claude or Gemini texts be used in a human-vs-AI dataset, but their internals cannot be studied with LatentLens?

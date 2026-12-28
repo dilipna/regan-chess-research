@@ -17,7 +17,7 @@ const limits = (a: Architecture) => [
 const NOT_CLAIM = [
   "\"Layer k detects AI text.\"", "\"RMSNorm causes (or removes) the AI signal.\"", "\"Qwen knows this text is AI-generated.\"",
   "\"These PCA clusters prove the classes separate.\"", "\"The logit lens shows what Qwen predicts at layer k.\"", "\"A detector score proves who wrote a text.\"",
-  "\"We probed GPT, Claude or Gemini internals.\"", "\"Qwen's recall plateau is explained.\" (Not measured: only one model has been run.)",
+  "\"We probed GPT, Claude or Gemini internals.\"", "\"Why Qwen3-8B recites less than 4B is explained.\" (Not known.)",
 ];
 
 export function Methods({ arch, metadata, streaming }: { arch: Architecture; metadata?: Metadata; streaming?: StreamingCheck }) {

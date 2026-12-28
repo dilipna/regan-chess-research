@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ProfessorDemo } from "@/components/latent/demo";
 import { loadLatent } from "@/lib/latent/data";
 
-export const metadata: Metadata = { title: "5-minute professor demo" };
+export const metadata: Metadata = { title: "Five-step demo" };
 
 export default async function DemoPage() {
   const d = await loadLatent();

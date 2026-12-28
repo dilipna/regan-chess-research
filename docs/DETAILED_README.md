@@ -430,20 +430,18 @@ GPU workflow on the CSE machines: [docs/notes/LATENTLENS_CSE_RUNBOOK.md](notes/L
 
 - [docs/QWEN3_FROM_ZERO_TO_INTERNALS.md](QWEN3_FROM_ZERO_TO_INTERNALS.md): 42-topic study guide
 - [docs/notes/LLM_MASTERY_CHECKLIST.md](notes/LLM_MASTERY_CHECKLIST.md) and [answers](notes/LLM_MASTERY_ANSWERS.md)
-- [docs/notes/LATENTLENS_PROFESSOR_DEMO.md](notes/LATENTLENS_PROFESSOR_DEMO.md): 5- and 10-minute demo scripts, likely questions
 - [docs/notes/LATENTLENS_IMPLEMENTATION_PLAN.md](notes/LATENTLENS_IMPLEMENTATION_PLAN.md): audit and design
 
 ### Limitations
 
-One model so far. The trace and the two recall passages are illustrations on real data, not samples for general
-claims. Diagnostic projections show linear readability, not intermediate decisions. Probe results, when they exist,
+The trace and the two recall passages come from Qwen3-8B alone and are illustrations on real data, not samples for
+general claims (the four-size comparison is reported separately). Diagnostic projections show linear readability, not intermediate decisions. Probe results, when they exist,
 will describe linear accessibility of label-correlated information in one dataset; they cannot establish causal
 mechanisms or authorship. Black-box API models are never internally probed.
 
 ### Future work
 
-Run the human-vs-AI study on EditLens (CSE GPU); compare recall trajectories of the 14B and ~27B Qwen models Professor
-Regan used (same text, same script, bf16 and fp32); add adapters for further open-weight families only after the Qwen
+Run the human-vs-AI study on EditLens (CSE GPU); add adapters for further open-weight families only after the Qwen
 pipeline has produced results.
 
 ### Learning redesign (branch `latentlens-redesign`)

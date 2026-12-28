@@ -138,7 +138,7 @@ export function QwenBlockOrder({ arch }: { arch: Architecture }) {
 export function OnlyHere({ versionsHeadline }: { versionsHeadline?: string }) {
   const items = [
     { href: "/latent/glassbox", kicker: "Glass Box", title: "Open one real Qwen block and re-check its math", body: "Every tensor recorded from Qwen3-8B. Your browser re-derives ten operations and shows that only Qwen's real formulas fit: try LayerNorm, ReLU or the wrong rotation." },
-    { href: "/latent/recall", kicker: "Mistake, or another version?", title: versionsHeadline ?? "Some of Qwen's recall mistakes are Lincoln's own words", body: "Lincoln wrote five copies of the Gettysburg Address. Several of Qwen's 'errors' match another copy word for word, which matters for any recall plateau." },
+    { href: "/latent/recall", kicker: "Mistake, or another version?", title: versionsHeadline ?? "Some of Qwen's recall mistakes are Lincoln's own words", body: "Lincoln wrote five copies of the Gettysburg Address. Several of Qwen's 'errors' match another copy word for word, which matters for any recall score." },
     { href: "/latent/play", kicker: "You vs Qwen", title: "Guess the next word against an 8B model", body: "The recall experiment as a game: the true text so far, your guess, and Qwen's recorded answer for the same position." },
   ];
   const borders = ["border-[var(--role-norm)]", "border-[var(--role-attn)]", "border-[var(--role-resid)]"];

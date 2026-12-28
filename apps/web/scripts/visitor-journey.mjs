@@ -14,7 +14,8 @@ const browser = await chromium.launch({ channel: "chrome", headless: true });
 async function session(name, options) {
   const context = await browser.newContext(options);
   const page = await context.newPage();
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) note(`${name} ${new URL(page.url()).pathname}`, `console ${m.type()}: ${m.text().slice(0, 200)}`); });
+  // Next.js preloads a linked page's stylesheet ahead of time; Chrome sometimes remarks that it went unused.
+  page.on("console", (m) => { if (["error", "warning"].includes(m.type()) && !m.text().includes("was preloaded using link preload")) note(`${name} ${new URL(page.url()).pathname}`, `console ${m.type()}: ${m.text().slice(0, 200)}`); });
   page.on("pageerror", (e) => note(`${name} ${new URL(page.url()).pathname}`, `crash: ${e.message.slice(0, 200)}`));
   page.on("response", (r) => { if (r.status() >= 400) note(name, `HTTP ${r.status()} ${r.url()}`); });
   return { context, page };

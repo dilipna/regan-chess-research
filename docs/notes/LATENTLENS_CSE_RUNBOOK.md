@@ -145,7 +145,7 @@ python scripts/latentlens/run_recall_analysis.py --model <model B> --loader full
 python scripts/latentlens/compare_recall_models.py A.json B.json --out results/latentlens/recall_comparison.json
 ```
 
-A ~27B model in bf16 needs about 55 GB of GPU memory with `--loader full`.
+In bf16 a model needs about 2 GB of GPU memory per billion parameters with `--loader full`.
 
 ## 10. Bring results back to the website
 

@@ -68,7 +68,7 @@ export const PHASES: Phase[] = [
 ];
 
 /** The few subsections shown in the header (marked key), in index order; everything else is in the home page's
- *  full index. The meeting pages (/latent/professor, /latent/proposal) are deliberately in neither. */
+ *  full index. */
 export const headerLinks = (p: Phase) => p.groups.flatMap((g) => g.links).filter((l) => l.key);
 
 export function phaseOf(path: string): Phase | null {

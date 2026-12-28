@@ -76,7 +76,7 @@ export function VersionsFinding({ v, compact }: { v: RecallVersions; compact?: b
       </ol>
       {compact && cases.length > 4 && <p className="text-[13.5px] text-ink-3">{cases.length - 4} more on the Recall page.</p>}
       <div className="grid gap-2 rounded-xl bg-paper-2/60 p-4 text-[14.5px] text-ink-2">
-        <p><strong className="text-ink">Why this matters for recall plateaus.</strong> A recall score is measured against one reference text. For a famous text that exists in several authentic versions, some &quot;errors&quot; are disagreements between versions, so the measurable ceiling can sit below 100% even for a model that has seen all of them. Before comparing two models&apos; recall (for example around 86%), it is worth checking which transcript was used and whether the misses coincide with known variants.</p>
+        <p><strong className="text-ink">Why this matters for recall scores.</strong> A recall score is measured against one reference text. For a famous text that exists in several authentic versions, some &quot;errors&quot; are disagreements between versions, so the measurable ceiling can sit below 100% even for a model that has seen all of them. Before comparing two models&apos; recall (for example around 86%), it is worth checking which transcript was used and whether the misses coincide with known variants.</p>
         <ul className="list-disc space-y-1 pl-5 text-[13.5px]">{v.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
         <p className="text-[12.5px] text-ink-3">Manuscript transcriptions: {v.versions_source_name}, retrieved {v.versions_retrieved} ({v.versions_source}).</p>
       </div>

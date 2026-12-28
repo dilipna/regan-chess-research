@@ -1,6 +1,6 @@
 "use client";
 
-// Professor demo: a keyboard-controlled presentation. Nothing plays automatically; the presenter moves with
+// Five-step demo: a keyboard-controlled presentation. Nothing plays automatically; the presenter moves with
 // ← / → (or the buttons), can reset, show notes, and open optional deeper sections during questions.
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -77,8 +77,8 @@ const NOTES = [
   "Point at the token strip, then at the id and the starting vector. Mention that real token splits come from the Qwen tokenizer and the 8-number vector is a toy stand-in for 4,096 numbers.",
   "Step through with the Next step button: copy, attention update, add, copy, MLP update, add. Stress that the residual stream is only added to. Open “Deeper” for the verified Qwen order if asked about Q/K normalization or RoPE.",
   "Scale × 10: RMSNorm output unchanged. Offset +2: RMSNorm changes, LayerNorm does not. Then the real block 18: switch the candidate to LayerNorm and back. On Qwen's real vector the mean is about 2% of the RMS, so LayerNorm comes close, but RMSNorm fits clearly better, re-derived live from recorded tensors.",
-  "Teacher forcing: true text in, next token scored. 76.9% vs 34.6% (bfloat16). Rank-by-depth chart: diagnostic projection, not intermediate outputs. Then the surprise: 9 of the 73 Gettysburg misses are another Lincoln manuscript's wording (Hay: so nobly carried on; Nicolay: highly resolve these dead). Recall depends on the reference transcript; worth checking for the MLK text and the 86.3% plateau.",
-  "The plan and controls are fixed; the dataset is gated and access is pending, so no result is shown. Ask about access to his recall scripts on turing/cerf and suggest the 14B vs ~27B depth comparison.",
+  "Teacher forcing: true text in, next token scored. 76.9% vs 34.6% (bfloat16). Rank-by-depth chart: diagnostic projection, not intermediate outputs. Then the surprise: 9 of the 73 Gettysburg misses are another Lincoln manuscript's wording (Hay: so nobly carried on; Nicolay: highly resolve these dead). Recall depends on the reference transcript.",
+  "The plan and controls are fixed; the dataset is gated and access is pending, so no result is shown.",
 ];
 
 export function ProfessorDemo({ arch, layerProbe, tok, trace, glassbox, versions }: { arch: Architecture; layerProbe: LayerProbe | Pending; precision?: RecallPrecision; tok: TokenizerExamples; trace: TokenTrace; glassbox?: GbManifest; versions?: RecallVersions }) {
@@ -87,11 +87,11 @@ export function ProfessorDemo({ arch, layerProbe, tok, trace, glassbox, versions
   const [deeper, setDeeper] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const steps = [
-    { title: "Follow one token", say: "Last time I analyzed Qwen mainly from its outputs. After our discussion, I wanted to understand what is happening inside the model. Here is one sentence, followed token by token.", body: <StepTokens tok={tok} trace={trace} /> },
+    { title: "Follow one token", say: "Looking only at a model's outputs hides how it got there. Here is one sentence, followed through Qwen token by token.", body: <StepTokens tok={tok} trace={trace} /> },
     { title: "One complete block", say: "Here is one complete Qwen transformer block, step by step.", body: <StepBlock arch={arch} /> },
-    { title: "RMSNorm vs LayerNorm", say: "This is the normalization operation we discussed. First a toy, then Qwen's own numbers.", body: <div className="grid gap-8"><RmsCore arch={arch} compact={!deeper} />{glassbox && <div className="grid gap-2"><h3 className="font-serif text-[24px] font-semibold">Now the real model: which formula reproduces Qwen&apos;s block 18?</h3><RealRmsCheck manifest={glassbox} block={1} /></div>}</div> },
-    { title: "Recall evidence", say: "This connects to the recall experiments. Instead of only checking the final next token, we can trace the true token's rank through the model.", body: <div className="grid gap-8"><StepRecall />{versions && <VersionsFinding v={versions} compact />}</div> },
-    { title: "Human vs AI: plan and status", say: "Next, I want to measure whether these representations carry information that separates human from AI writing, and where. The plan is ready; the data access is pending.", body: <div className="grid gap-4">{deeper && <ResearchWorkspace arch={arch} />}<LayerProbeSection lp={layerProbe} /></div> },
+    { title: "RMSNorm vs LayerNorm", say: "Qwen normalizes with RMSNorm, not LayerNorm. First a toy, then Qwen's own numbers.", body: <div className="grid gap-8"><RmsCore arch={arch} compact={!deeper} />{glassbox && <div className="grid gap-2"><h3 className="font-serif text-[24px] font-semibold">Now the real model: which formula reproduces Qwen&apos;s block 18?</h3><RealRmsCheck manifest={glassbox} block={1} /></div>}</div> },
+    { title: "Recall evidence", say: "Instead of only checking the final next token, we can trace the true token's rank through the model.", body: <div className="grid gap-8"><StepRecall />{versions && <VersionsFinding v={versions} compact />}</div> },
+    { title: "Human vs AI: plan and status", say: "An open question: do these representations carry information that separates human from AI writing, and where? The plan is ready; the data access is pending.", body: <div className="grid gap-4">{deeper && <ResearchWorkspace arch={arch} />}<LayerProbeSection lp={layerProbe} /></div> },
   ];
   const n = steps.length;
   const go = useCallback((d: number) => setS((x) => Math.min(n - 1, Math.max(0, x + d))), [n]);
