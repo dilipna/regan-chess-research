@@ -563,11 +563,10 @@ export function MoveLens({ data, checks }: { data: MLData; checks: ReganChecks }
   return (
     <main className="flex-1">
       <section className="relative overflow-hidden">
-        <div aria-hidden className="board-pattern pointer-events-none absolute -top-10 right-[-120px] hidden h-[520px] w-[560px] opacity-[0.10] [mask-image:radial-gradient(closest-side,black,transparent)] lg:block" />
         <div className="relative mx-auto max-w-[1180px] px-4 pt-16 pb-14 sm:px-6 sm:pt-24 sm:pb-20">
           <div className="text-[12px] font-semibold tracking-[0.16em] text-ink-3 uppercase">A research prototype · held-out Lichess games</div>
-          <h1 className="mt-3 font-serif text-[64px] leading-[0.95] font-bold tracking-tight text-ink sm:text-[104px]">MoveLens</h1>
-          <p className="mt-4 font-serif text-[28px] leading-snug text-ink-2 italic sm:text-[38px]">Three ways to understand a chess move.</p>
+          <h1 className="mt-3 font-serif text-[48px] leading-none font-semibold tracking-tight text-ink sm:text-[68px]">MoveLens</h1>
+          <p className="mt-4 font-serif text-[23px] leading-snug text-ink-2 italic sm:text-[28px]">Three ways to understand a chess move.</p>
           <p className="mt-2 text-[14.5px] text-ink-3">Statistics, language models, and human chess behavior on the same positions.</p>
           <p className="mt-8 max-w-3xl text-[18px] leading-relaxed text-ink sm:text-[20px]">
             I take the same chess position and study it using a statistical model, a general-purpose language model, and a state-of-the-art human chess model.
@@ -576,7 +575,6 @@ export function MoveLens({ data, checks }: { data: MLData; checks: ReganChecks }
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {CARDS.map((c) => (
               <a key={c.title} href={c.href} className="group relative overflow-hidden rounded-lg border border-rule-strong bg-paper p-6 transition-colors hover:border-ink-3">
-                <span aria-hidden className="fig pointer-events-none absolute -right-2 -bottom-6 text-[96px] leading-none text-ink/[0.07] transition-colors group-hover:text-ink/[0.12]">{c.glyph}</span>
                 <div className="flex items-center gap-2 text-[12px] font-semibold tracking-[0.1em] text-ink-3 uppercase"><span aria-hidden className="fig text-[18px] text-ink">{c.glyph}</span>{c.title}</div>
                 <p className="relative mt-3 font-serif text-[23px] leading-snug font-semibold text-ink">{c.q}</p>
               </a>

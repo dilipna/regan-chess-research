@@ -96,7 +96,7 @@ export function LineChart({ series, xLabel, yLabel, logY, yDomain, reverseY, hei
         </div>
       )}
       {table ? (
-        <div className="scroll-x max-h-[320px] overflow-y-auto rounded border border-rule">
+        <div tabIndex={0} role="region" aria-label={`Table of ${yLabel} by ${xLabel}`} className="scroll-x max-h-[320px] overflow-y-auto rounded border border-rule">
           <table className="table-lab">
             <thead><tr><th>{xLabel}</th>{series.map((s) => <th key={s.key} className="r">{s.label}</th>)}</tr></thead>
             <tbody>{xs.map((x) => (
@@ -193,7 +193,7 @@ export function Heatmap({ m, rowLabels, colLabels, title, masked }: { m: number[
                   return (
                     <td key={j} onMouseEnter={() => setH([i, j])} title={off ? "masked (future position)" : v.toFixed(3)}
                       className="num h-8 w-12 min-w-10 rounded-[2px] text-center"
-                      style={{ background: off ? "repeating-linear-gradient(135deg, var(--paper-2) 0 4px, var(--paper-3) 4px 6px)" : `color-mix(in oklab, var(--viz-1) ${Math.round(v * 100)}%, var(--paper))`, color: v > 0.55 && !off ? "var(--paper)" : "var(--ink-2)" }}>
+                      style={{ background: off ? "repeating-linear-gradient(135deg, var(--paper-2) 0 4px, var(--paper-3) 4px 6px)" : `color-mix(in oklab, var(--viz-1) ${Math.round(v * 85)}%, var(--paper))`, color: "var(--ink)" }}>
                       {off ? "" : v.toFixed(2)}
                     </td>
                   );

@@ -37,7 +37,7 @@ export function SectionBadge({ children, model }: { children: React.ReactNode; m
   return (
     <span
       className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-[2px] text-[10.5px] leading-[17px] font-semibold tracking-[0.07em] uppercase"
-      style={{ borderColor: `color-mix(in oklab, ${m.color} 40%, transparent)`, background: m.soft, color: m.color }}
+      style={{ borderColor: `color-mix(in oklab, ${m.color} 40%, transparent)`, background: m.soft, color: `color-mix(in oklab, ${m.color} 85%, var(--ink))` }}
     >
       {children}
     </span>

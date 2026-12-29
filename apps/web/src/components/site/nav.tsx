@@ -5,8 +5,15 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { PHASES, headerLinks, phaseOf } from "@/lib/site/phases";
+import { RESEARCH } from "@/lib/site/research";
 
-// One quiet header for the whole site: the two phases, then the few key pages of the current phase.
+const SITE = [
+  { href: "/#results", label: "Results", wide: true },
+  { href: "/#demo", label: "Demo", wide: true },
+  ...PHASES.map((p) => ({ href: p.home, label: p.id === "chess" ? "Chess study" : "LLM internals", wide: false })),
+];
+
+// One quiet header for the whole site: the author's name, the main sections, then the key pages of the current study.
 export function Nav() {
   const path = usePathname();
   const [hash, setHash] = useState("");
@@ -26,49 +33,39 @@ export function Nav() {
   };
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-rule bg-[var(--bg)]/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1180px] items-center gap-3 px-4 sm:gap-6 sm:px-6">
-          <Link href="/" className="flex shrink-0 items-center gap-2 text-ink" aria-label="Home">
-            <Mark />
-            <span className="hidden font-serif text-[17px] font-semibold sm:inline">MoveLens</span>
+      <header className="sticky top-0 z-40 border-b border-rule bg-[var(--bg)]/95 backdrop-blur">
+        <div className="mx-auto flex h-14 max-w-[1160px] items-center justify-between gap-3 px-4 sm:px-6">
+          <Link href="/" className="shrink-0 font-serif text-[17px] font-semibold tracking-tight text-ink" aria-label="Home">
+            <span className="max-sm:hidden">{RESEARCH.author}</span>
+            <span className="sm:hidden">{RESEARCH.author.split(" ")[0]}</span>
           </Link>
-          <nav aria-label="Phases" className="flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-2">
-            {PHASES.map((p) => (
-              <Link key={p.id} href={p.home} aria-current={phase?.id === p.id ? "true" : undefined}
-                className={cn("rounded-full px-3 py-1.5 text-[13.5px] whitespace-nowrap transition-colors",
-                  phase?.id === p.id ? "bg-ink text-paper" : "text-ink-2 hover:bg-paper-2 hover:text-ink")}>
-                <span className="opacity-60 max-[400px]:hidden">Phase {p.n} ·</span> {p.label}
+          <nav aria-label="Main" className="flex min-w-0 items-center gap-0.5 text-[13.5px] sm:gap-1">
+            {SITE.map((l) => (
+              <Link key={l.href} href={l.href} aria-current={phase && phase.home === l.href ? "true" : undefined}
+                className={cn("rounded px-2 py-1.5 whitespace-nowrap text-ink-3 transition-colors hover:text-ink sm:px-2.5",
+                  l.wide && "max-md:hidden", phase?.home === l.href && "font-medium text-ink")}>
+                {l.label}
               </Link>
             ))}
+            <a href={RESEARCH.repo} className="rounded px-2 py-1.5 text-ink-3 transition-colors hover:text-ink sm:px-2.5">GitHub</a>
           </nav>
         </div>
       </header>
       {phase && (
-        <div className="border-b border-rule bg-paper">
-          <nav aria-label={`Phase ${phase.n} pages`} className="no-scrollbar mx-auto flex h-11 max-w-[1180px] items-center gap-1 overflow-x-auto px-4 sm:px-6">
+        <div className="border-b border-rule bg-paper-2">
+          <nav aria-label={`${phase.label} study pages`} className="no-scrollbar mx-auto flex h-10 max-w-[1160px] items-center gap-1 overflow-x-auto px-4 sm:px-6">
             <span className="mr-2 shrink-0 text-[12.5px] text-ink-3">{phase.plain}</span>
             {links.map((l) => (
               <Link key={l.href} href={l.href} aria-current={isActive(l.href) ? "page" : undefined}
-                className={cn("shrink-0 rounded-md px-2.5 py-1 text-[13.5px] whitespace-nowrap text-ink-3 transition-colors hover:text-ink",
+                className={cn("shrink-0 rounded px-2.5 py-1 text-[13px] whitespace-nowrap text-ink-3 transition-colors hover:text-ink",
                   isActive(l.href) && "bg-brand-soft font-medium text-brand")}>
                 {l.label}
               </Link>
             ))}
-            <Link href={`/#all-pages`} className="ml-auto shrink-0 px-2 py-1 text-[12.5px] whitespace-nowrap text-ink-3 hover:text-ink">All pages</Link>
+            <Link href="/#all-pages" className="ml-auto shrink-0 px-2 py-1 text-[12.5px] whitespace-nowrap text-ink-3 hover:text-ink">All pages</Link>
           </nav>
         </div>
       )}
     </>
-  );
-}
-
-function Mark() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-      <rect x="1" y="1" width="20" height="20" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" />
-      <rect x="1" y="1" width="10" height="10" fill="var(--board-dark)" />
-      <rect x="11" y="11" width="10" height="10" fill="var(--board-dark)" />
-      <circle cx="11" cy="11" r="3.2" fill="var(--paper)" stroke="var(--brand)" strokeWidth="1.5" />
-    </svg>
   );
 }

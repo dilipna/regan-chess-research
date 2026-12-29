@@ -25,7 +25,7 @@ export function Prov({ kind, detail }: { kind: ProvKind; detail?: string }) {
   return (
     <span className={cn("inline-flex max-w-full flex-wrap items-center gap-x-1.5 rounded-2xl border px-2.5 py-0.5 text-[12px] font-medium", cls[kind])}
       title={detail}>
-      <span className="whitespace-nowrap"><span aria-hidden>{icon[kind]}</span> {PROV_LABEL[kind]}</span>{detail && <span className="min-w-0 font-normal opacity-80">· {detail}</span>}
+      <span className="whitespace-nowrap"><span aria-hidden>{icon[kind]}</span> {PROV_LABEL[kind]}</span>{detail && <span className="min-w-0 font-normal">· {detail}</span>}
     </span>
   );
 }
@@ -96,7 +96,7 @@ export function Grid({ m, rows, cols, role = "attn", fmt = (v) => v.toFixed(2), 
           <thead><tr><th className="pr-1 text-left font-normal text-ink-4"><span className="sr-only">row</span></th>{cols.map((c, j) => <th key={j} scope="col" className="max-w-[86px] truncate px-1 text-center font-mono font-normal text-ink-3">{c}</th>)}</tr></thead>
           <tbody>
             {m.map((row, i) => (
-              <tr key={i} className={cn(highlightRow !== undefined && highlightRow !== i && "opacity-45")}>
+              <tr key={i}>
                 <th scope="row" className="max-w-[110px] truncate pr-2 text-right font-mono font-normal text-ink-3">{rows[i]}</th>
                 {row.map((v, j) => v === null ? (
                   <td key={j} className="h-9 min-w-12 rounded-[3px] text-center text-ink-4" title="future position: masked"
@@ -105,8 +105,8 @@ export function Grid({ m, rows, cols, role = "attn", fmt = (v) => v.toFixed(2), 
                   </td>
                 ) : (
                   <td key={j} className="ll-anim num h-9 min-w-12 rounded-[3px] px-1 text-center"
-                    style={{ background: colorScale ? `color-mix(in oklab, var(--role) ${Math.round((Math.abs(v) / M) * 55)}%, var(--paper))` : "var(--paper-2)",
-                      color: "var(--ink)" }}>{fmt(v)}</td>
+                    style={{ background: colorScale ? `color-mix(in oklab, var(--role) ${Math.round((Math.abs(v) / M) * (highlightRow === undefined || highlightRow === i ? 55 : 18))}%, var(--paper))` : "var(--paper-2)",
+                      color: highlightRow === undefined || highlightRow === i ? "var(--ink)" : "var(--ink-3)" }}>{fmt(v)}</td>
                 ))}
               </tr>
             ))}
@@ -132,7 +132,7 @@ export function TokenStrip({ tokens, selected, onSelect, showIds = true, label =
           <button key={t.pos} type="button" role="radio" aria-checked={sel} disabled={off || !onSelect} onClick={() => onSelect?.(t.pos)}
             aria-label={`position ${t.pos}, token ${t.prefix ? "document start" : t.text}${showIds ? `, id ${t.id}` : ""}`}
             className={cn("ll-anim group flex min-w-[64px] flex-col items-start rounded-lg border-2 px-3 py-2 text-left",
-              sel ? "border-ink bg-ink text-paper shadow-[0_6px_16px_-8px_rgba(0,0,0,.8)]" : "border-rule-strong bg-paper text-ink hover:border-ink-3",
+              sel ? "border-ink bg-ink text-paper shadow-[0_6px_16px_-8px_rgba(0,0,0,.35)]" : "border-rule-strong bg-paper text-ink hover:border-ink-3",
               t.prefix && !sel && "border-dashed", off && "cursor-not-allowed opacity-40")}>
             <span className={cn("text-[10.5px] font-medium tracking-wide uppercase", sel ? "text-paper/70" : "text-ink-4")}>pos {t.pos}</span>
             <span className="font-mono text-[17px] leading-tight whitespace-pre">{t.prefix ? "⟨start⟩" : showTok(t.text)}</span>

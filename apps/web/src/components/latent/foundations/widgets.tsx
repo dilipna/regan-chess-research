@@ -542,7 +542,7 @@ function ContextPlay() {
                 {weight !== undefined && weight !== null && (
                   <span className="absolute -top-7 font-mono text-[10.5px] text-[var(--role-attn-ink)]">{weight.toFixed(2)}</span>
                 )}
-                <span className={cn("rounded-md px-1.5 py-0.5 text-[18px] transition-all duration-300", visible ? "text-ink" : "text-ink-4 opacity-40")}
+                <span className={cn("rounded-md border border-dashed px-1.5 py-0.5 text-[18px] transition-all duration-300", visible ? "border-transparent text-ink" : "border-rule-strong text-ink-4")}
                   style={weight ? { background: `color-mix(in oklab, var(--role-attn) ${Math.round(weight * 85)}%, transparent)` } : undefined}>{w}</span>
               </span>
             );

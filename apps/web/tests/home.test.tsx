@@ -1,12 +1,14 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { Chess } from "chess.js";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import Home from "@/app/page";
+import { letterSpots, squareCentre } from "@/components/home/arrows";
 import type { SpotData } from "@/components/home/spot";
 import { HELDOUT_PATH, withHeldoutQwen, type QwenHeldout } from "@/lib/heldout";
 import { preload } from "@/lib/server-data";
+import { RESEARCH } from "@/lib/site/research";
 import { DATA3, type AssistResults, type MovePrediction, type ThreeBootstrap } from "@/lib/three";
 
 const pub = (u: string) => JSON.parse(readFileSync(path.join(__dirname, "..", "public", u), "utf-8"));
@@ -42,6 +44,31 @@ describe("home page", () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).not.toMatch(/pending|not yet run/i);
     expect(html).not.toContain("The chess model was");
+  });
+  it("is a research record: says under whom, what it does not claim, and links only files that exist", async () => {
+    const html = renderToString(await Home()).replace(/<!-- -->/g, "");
+    expect(html).toContain(RESEARCH.professor);
+    expect(html).toContain("not his production analyzer");
+    expect(html).toContain("have not been peer reviewed");
+    const files = [...html.matchAll(new RegExp(`href="${RESEARCH.repo}/blob/HEAD/([^"#]+)"`, "g"))].map((m) => m[1]);
+    expect(files.length).toBeGreaterThanOrEqual(6);
+    for (const f of files) expect(existsSync(path.join(__dirname, "..", "..", "..", f)), f).toBe(true);
+  });
+});
+
+describe("game arrows", () => {
+  it("draws each square where it is, from either side of the board", () => {
+    expect(squareCentre("a1", "white")).toEqual([50, 750]);
+    expect(squareCentre("h8", "white")).toEqual([750, 50]);
+    expect(squareCentre("a1", "black")).toEqual([750, 50]);
+  });
+  it("keeps the two letters apart and on the board in every round", () => {
+    for (const r of spot.rounds) {
+      const [a, b] = [r.human, r.engine].map((m) => [squareCentre(m.uci.slice(0, 2), r.side), squareCentre(m.uci.slice(2, 4), r.side)] as [[number, number], [number, number]]);
+      const [p, q] = letterSpots(a, b);
+      expect(Math.hypot(p[0] - q[0], p[1] - q[1]), r.fen).toBeGreaterThanOrEqual(62);
+      for (const v of [...p, ...q]) { expect(v).toBeGreaterThanOrEqual(31); expect(v).toBeLessThanOrEqual(769); }
+    }
   });
 });
 

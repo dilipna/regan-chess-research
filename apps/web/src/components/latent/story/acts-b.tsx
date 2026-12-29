@@ -263,7 +263,7 @@ const TEMPS: { key: string; t: number; label: string }[] = [
   { key: "0.25", t: 0.25, label: "❄️ freezing" }, { key: "0.5", t: 0.5, label: "cold" }, { key: "0.7", t: 0.7, label: "cool" },
   { key: "1.0", t: 1, label: "normal" }, { key: "1.5", t: 1.5, label: "warm" }, { key: "2.0", t: 2, label: "🔥 hot" },
 ];
-const SLICE = ["var(--role-resid)", "var(--role-mlp)", "var(--role-norm)", "var(--role-attn)", "#ff7aa8", "#a8dc5a", "#7fd0ff"];
+const SLICE = ["var(--role-resid)", "var(--role-mlp)", "var(--role-norm)", "var(--role-attn)", "#be185d", "#4d7c0f", "#0369a1"];
 
 export function WheelAct({ gen, onDone }: { gen?: GenerationSteps; onDone: () => void }) {
   const [ti, setTi] = useState(3);

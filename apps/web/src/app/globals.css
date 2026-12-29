@@ -5,62 +5,62 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Site theme: black page, white type, soft greys, one quiet blue accent. Calm and readable.
- * Data colours (used consistently in every figure, all >= 4.5:1 on the card colour):
+ * Site theme: a research page. White paper, near-black text, one blue for links, no decoration.
+ * Data colours (same meaning in every figure; checked to stay apart for colour-blind readers):
  *   --engine  Stockfish (blue)          --human  Maia-3 (green)
- *   --llm     Qwen3-8B-Base (rose)      --flag   flags and synthetic substitutions (coral)
- * Model ramp (--m-*) is a single-hue ordinal ramp, dim to bright, for the nested ablation A0 < A < B < C < D.
+ *   --llm     Qwen3-8B-Base (purple)    --flag   flags and synthetic substitutions (burnt orange)
+ * Model ramp (--m-*) is a single-hue ordinal ramp, light to dark, for the nested ablation A0 < A < B < C < D.
  */
 :root {
-  --bg: #0a0a0a;
-  --brand: #8ab4ff;
-  --brand-soft: color-mix(in oklab, var(--brand) 14%, #111111);
+  --bg: #ffffff;
+  --brand: #1a56b0;
+  --brand-soft: color-mix(in oklab, var(--brand) 9%, #ffffff);
 
-  --viz-1: #7fa8ff;
-  --viz-2: #ffb36b;
-  --paper: #111111;
-  --paper-2: #181818;
-  --paper-3: #222222;
-  --ink: #f5f5f5;
-  --ink-2: #cfcfcf;
-  --ink-3: #9a9a9a;
-  --ink-4: #6b6b6b;
-  --rule: #232323;
-  --rule-strong: #353535;
+  --viz-1: #2563eb;
+  --viz-2: #d9650b;
+  --paper: #ffffff;
+  --paper-2: #f6f7f9;
+  --paper-3: #eceef2;
+  --ink: #16181d;
+  --ink-2: #343841;
+  --ink-3: #555b66;
+  --ink-4: #636974;
+  --rule: #e4e6ea;
+  --rule-strong: #c9ced6;
 
-  --engine: #7fa8ff;
-  --human: #6fcf97;
-  --flag: #ff8a70;
+  --engine: #2563eb;
+  --human: #15803d;
+  --flag: #c2410c;
   /* provenance families: Regan = slate blue (statistical foundation), ours = teal, findings = olive */
-  --prov-regan: #a9bcd4;
-  --prov-ours: #6fd3c4;
-  --prov-finding: #c8d97a;
-  --tint-regan: color-mix(in oklab, var(--prov-regan) 8%, var(--paper));
-  --tint-ours: color-mix(in oklab, var(--prov-ours) 7%, var(--paper));
-  --tint-finding: color-mix(in oklab, var(--prov-finding) 7%, var(--paper));
-  --engine-soft: color-mix(in oklab, var(--engine) 14%, var(--paper));
-  --human-soft: color-mix(in oklab, var(--human) 13%, var(--paper));
-  --flag-soft: color-mix(in oklab, var(--flag) 13%, var(--paper));
-  --llm: #f07ca0;
-  --llm-soft: color-mix(in oklab, var(--llm) 13%, var(--paper));
-  --tint-llm: color-mix(in oklab, var(--llm) 7%, var(--paper));
+  --prov-regan: #475a8c;
+  --prov-ours: #0f766e;
+  --prov-finding: #5b6b12;
+  --tint-regan: color-mix(in oklab, var(--prov-regan) 6%, var(--paper));
+  --tint-ours: color-mix(in oklab, var(--prov-ours) 6%, var(--paper));
+  --tint-finding: color-mix(in oklab, var(--prov-finding) 6%, var(--paper));
+  --engine-soft: color-mix(in oklab, var(--engine) 9%, var(--paper));
+  --human-soft: color-mix(in oklab, var(--human) 9%, var(--paper));
+  --flag-soft: color-mix(in oklab, var(--flag) 9%, var(--paper));
+  --llm: #86198f;
+  --llm-soft: color-mix(in oklab, var(--llm) 8%, var(--paper));
+  --tint-llm: color-mix(in oklab, var(--llm) 5%, var(--paper));
 
-  --m-a0: #4a5160;
-  --m-a: #636c7e;
-  --m-b: #7f8a9e;
-  --m-c: #a3adbf;
-  --m-d: #d5dbe6;
+  --m-a0: #b7c2d8;
+  --m-a: #93a3c4;
+  --m-b: #6d83ad;
+  --m-c: #476394;
+  --m-d: #1f3c6e;
 
   /* decorative board tones (rules, badges, move grid) work with white text and dots */
-  --board-light: #2a2a2a;
-  --board-dark: #b58863;
-  /* the playable board: classic wood, so both piece colours and the arrows read */
-  --square-light: #f0d9b5;
-  --square-dark: #b58863;
-  --arrow-played: #17191e;
-  --arrow-engine: #2457c5;
-  --arrow-llm: #c62f3b;
-  --arrow-human: #1d7f45;
+  --board-light: #e9ebf0;
+  --board-dark: #5f6b7f;
+  /* the playable board: a quiet slate, so both piece colours and the arrows read */
+  --square-light: #eef0f4;
+  --square-dark: #a9b3c3;
+  --arrow-played: #16181d;
+  --arrow-engine: #2563eb;
+  --arrow-llm: #86198f;
+  --arrow-human: #15803d;
 
   /* shadcn mapping */
   --background: var(--bg);
@@ -82,7 +82,7 @@
   --input: var(--rule-strong);
   --ring: var(--brand);
   --radius: 0.375rem;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -149,12 +149,15 @@
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
-  }
-  html {
     background: var(--bg);
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   body {
-    background: var(--bg);
     color: var(--ink);
     font-feature-settings: "kern";
   }
@@ -177,10 +180,10 @@
   }
   .eyebrow {
     font-size: 0.6875rem;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--ink-3);
-    font-weight: 500;
+    font-weight: 600;
   }
   .hairline {
     border-color: var(--rule);
@@ -272,6 +275,39 @@
   .no-scrollbar {
     scrollbar-width: none;
   }
+
+  /* ---------- research-page controls ---------- */
+  .btn,
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 40px;
+    border-radius: 6px;
+    border: 1px solid var(--ink);
+    padding: 0.45rem 0.95rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn { background: var(--ink); color: #fff; }
+  .btn:hover { background: #343a46; border-color: #343a46; }
+  .btn-line { background: var(--paper); color: var(--ink); border-color: var(--rule-strong); }
+  .btn-line:hover { border-color: var(--ink); background: var(--paper-2); }
+  .link { color: var(--brand); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .link:hover { text-decoration-line: underline; }
+  /* article text: a serif column, as in a paper */
+  .prose-article {
+    font-family: var(--font-display), Georgia, serif;
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+  /* figure and table captions, numbered like a paper's */
+  .caption { font-size: 0.875rem; line-height: 1.55; color: var(--ink-3); }
+  .caption b { color: var(--ink); font-weight: 600; }
 }
 
 /* Recharts: keep axes recessive and text in ink tokens */
@@ -294,53 +330,16 @@
   font-family: var(--font-body), "Segoe UI Symbol", "DejaVu Sans", "Noto Sans Symbols 2", "Apple Symbols", sans-serif;
   font-variant-emoji: text;
 }
-/* Checkered rule used between sections (an 8-square strip, like the edge of a board). */
+/* A hairline between sections. */
 .checker-rule {
-  height: 6px;
-  background: repeating-linear-gradient(90deg, var(--board-dark) 0 6px, var(--board-light) 6px 12px);
-  opacity: 0.7;
-}
-.board-pattern {
-  background-image: conic-gradient(var(--board-dark) 25%, transparent 0 50%, var(--board-dark) 0 75%, transparent 0);
-  background-size: 56px 56px;
+  height: 1px;
+  background: var(--rule);
 }
 
-/* Real italic face for the display serif (loaded separately; avoids synthetic slanting). */
-.font-serif.italic {
-  font-family: var(--font-display), serif;
+/* research figures always use lining numerals; tables and figures align them */
+.font-serif {
+  font-variant-numeric: lining-nums;
 }
-
-/* research figures always use lining, tabular numerals */
-.font-serif,
 .num {
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* Home: the recorded recall line draws itself once; a blinking terminal cursor. Both off for reduced motion. */
-.draw-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw-line 1.6s cubic-bezier(.4, 0, .2, 1) 0.2s forwards;
-}
-@keyframes draw-line {
-  to { stroke-dashoffset: 0; }
-}
-.draw-dot {
-  opacity: 0;
-  animation: draw-dot 0.3s ease forwards;
-}
-@keyframes draw-dot {
-  to { opacity: 1; }
-}
-.cursor-blink {
-  margin-left: 2px;
-  animation: cursor-blink 1.1s steps(1) infinite;
-}
-@keyframes cursor-blink {
-  50% { opacity: 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .draw-line { animation: none; stroke-dashoffset: 0; }
-  .draw-dot { animation: none; opacity: 1; }
-  .cursor-blink { animation: none; }
 }

@@ -2,10 +2,9 @@
 
 # Is Thinking Bad for You? A Held-Out Test of Regan's Time and Quality Finding in Online Rapid Chess
 
-**Dilip Nallamasa** · [affiliation]
+**Dilip Nallamasa** · Department of Computer Science and Engineering, University at Buffalo
 
-*Draft for review by Prof. Kenneth W. Regan. Authorship, affiliation and acknowledgments are to be agreed with him
-before any submission. Every number below is generated from `data/artifacts/thinking_time.json` and
+*Draft for review by Prof. Kenneth W. Regan. Authorship is to be agreed with him before any submission. Every number below is generated from `data/artifacts/thinking_time.json` and
 `thinking_depth.json`; the build stops if a claim in the text is no longer supported by them.*
 
 ## Abstract
@@ -244,7 +243,7 @@ not include.
 
 ## Acknowledgments
 
-[To be agreed with Prof. Regan.]
+The author thanks Prof. Kenneth W. Regan, under whom this work was done, for weekly research meetings over two semesters.
 
 ## References
 

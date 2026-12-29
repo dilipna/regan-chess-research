@@ -51,10 +51,10 @@ export const ROLE_NAME: Record<Role, string> = {
 };
 
 export const ROLE_COLOR: Record<Role, string> = {
-  resid: "var(--role-resid)", norm: "var(--role-norm)", attn: "var(--role-attn)", mlp: "var(--role-mlp)", io: "#a9b6cb",
+  resid: "var(--role-resid)", norm: "var(--role-norm)", attn: "var(--role-attn)", mlp: "var(--role-mlp)", io: "#64748b",
 };
 export const ROLE_INK: Record<Role, string> = {
-  resid: "var(--role-resid-ink)", norm: "var(--role-norm-ink)", attn: "var(--role-attn-ink)", mlp: "var(--role-mlp-ink)", io: "#cdd6e4",
+  resid: "var(--role-resid-ink)", norm: "var(--role-norm-ink)", attn: "var(--role-attn-ink)", mlp: "var(--role-mlp-ink)", io: "#475569",
 };
 const fmt = (n: number) => n.toLocaleString("en-US");
 

@@ -70,7 +70,7 @@ export function Methods({ arch, metadata, streaming }: { arch: Architecture; met
         <SectionHead kicker="Methods" title="Reproduce and download" />
         <div className="grid gap-6 lg:grid-cols-2">
           <Panel title="Commands">
-            <pre className="scroll-x rounded border border-rule bg-paper-2 p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-ink-2">{`python scripts/latentlens/inspect_qwen_architecture.py --model Qwen/Qwen3-8B-Base
+            <pre tabIndex={0} role="region" aria-label="Commands that reproduce the measurements" className="scroll-x rounded border border-rule bg-paper-2 p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-ink-2">{`python scripts/latentlens/inspect_qwen_architecture.py --model Qwen/Qwen3-8B-Base
 python scripts/latentlens/build_tokenizer_examples.py
 python scripts/latentlens/trace_one_token.py --loader stream
 python scripts/latentlens/run_recall_analysis.py --loader stream \\

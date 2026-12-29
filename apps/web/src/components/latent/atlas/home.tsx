@@ -17,15 +17,13 @@ export function AtlasHero({ arch }: { arch: Architecture }) {
   ];
   return (
     <header className="relative mb-10 sm:mb-14">
-      <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-[340px] w-[min(900px,100vw)] -translate-x-1/2 rounded-full opacity-60 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--role-resid) 22%, transparent), color-mix(in oklab, var(--role-attn) 10%, transparent) 60%, transparent)" }} />
       <div className="relative">
         <div className="flex items-center gap-2 text-[11.5px] font-medium tracking-[0.16em] text-ink-4 uppercase">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--role-norm)] shadow-[0_0_10px_var(--role-norm)]" />
+          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[var(--role-norm)]" />
           Qwen3-8B-Base · every size verified from the checkpoint
         </div>
         <h1 className="mt-4 max-w-4xl font-serif text-[40px] leading-[1.02] font-semibold text-ink sm:text-[60px]">
-          The transformer,<br /><span className="bg-gradient-to-r from-[var(--role-resid)] via-[var(--role-attn)] to-[var(--role-mlp)] bg-clip-text text-transparent">in one picture.</span>
+          The transformer,<br />in one picture.
         </h1>
         <p className="mt-5 max-w-2xl text-[16px] leading-relaxed text-ink-2 sm:text-[17px]">
           Start with the whole model. Click any part to see what it does, what shape its data has and how to remember it.
@@ -66,12 +64,12 @@ export function RememberIt({ arch }: { arch: Architecture }) {
 
       <ol className="relative mt-10 grid gap-3 sm:grid-cols-4">
         {/* the residual stream running under all four */}
-        <div aria-hidden className="absolute top-[38px] right-6 left-6 hidden h-[3px] rounded-full bg-gradient-to-r from-[var(--role-resid)] via-[var(--role-attn)] to-[var(--role-mlp)] opacity-60 shadow-[0_0_14px_var(--role-resid)] sm:block" />
+        <div aria-hidden className="absolute top-[38px] right-6 left-6 hidden h-[3px] rounded-full bg-gradient-to-r from-[var(--role-resid)] via-[var(--role-attn)] to-[var(--role-mlp)] opacity-40 sm:block" />
         {verbs.map((v, i) => (
           <li key={v.verb} className="relative rounded-2xl border border-rule bg-paper p-5">
             <div className="flex items-center gap-3">
               <span className="num relative flex h-9 w-9 items-center justify-center rounded-full border-2 bg-paper font-mono text-[13px] text-ink"
-                style={{ borderColor: ROLE_COLOR[v.role], boxShadow: `0 0 16px -2px ${ROLE_COLOR[v.role]}` }}>{i + 1}</span>
+                style={{ borderColor: ROLE_COLOR[v.role] }}>{i + 1}</span>
               {(i === 1 || i === 2) && <span className="rounded-full border border-rule-strong px-2 py-0.5 font-mono text-[10.5px] text-ink-3">×{L}</span>}
             </div>
             <div className="mt-4 font-serif text-[24px] font-semibold text-ink">{v.verb}</div>
@@ -116,7 +114,6 @@ export function Doors() {
         {DOORS.map((d) => (
           <Link key={d.href} href={d.href}
             className="group relative overflow-hidden rounded-2xl border border-rule bg-paper p-6 transition-colors hover:border-rule-strong">
-            <div aria-hidden className="absolute -top-16 -right-16 h-40 w-40 rounded-full opacity-25 blur-2xl transition-opacity group-hover:opacity-50" style={{ background: ROLE_COLOR[d.role] }} />
             <div className="relative">
               <div className="text-[11px] font-medium tracking-[0.14em] uppercase" style={{ color: ROLE_COLOR[d.role] }}>{d.kicker}</div>
               <div className="mt-2 flex items-center justify-between font-serif text-[24px] font-semibold text-ink">{d.title}<span aria-hidden className="text-ink-4 transition-transform group-hover:translate-x-1">→</span></div>
@@ -126,7 +123,7 @@ export function Doors() {
         ))}
       </div>
       <p className="mt-6 text-[13px] text-ink-4">
-        Everything else, including the Storybook, labs and research, is under <span className="text-ink-3">More</span> in the top bar.
+        Everything else, including the Storybook, labs and research, is under <span className="text-ink-3">All pages</span> at the top right.
       </p>
     </section>
   );

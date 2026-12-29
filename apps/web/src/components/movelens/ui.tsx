@@ -10,7 +10,7 @@ export function SectionShell({ id, n, title, sub, children, kicker }: { id: stri
       <div className="checker-rule" aria-hidden />
       <div className="mx-auto max-w-[1180px] px-4 py-14 sm:px-6 sm:py-20">
         <div className="flex items-start gap-4 sm:gap-6">
-          <span aria-hidden className="num mt-1 flex size-12 shrink-0 items-center justify-center rounded-[3px] bg-[var(--board-dark)] font-serif text-[30px] leading-none font-bold text-paper shadow-[inset_0_0_0_1px_rgba(0,0,0,0.12)] sm:size-14 sm:text-[34px]">{n}</span>
+          <span aria-hidden className="num mt-1 flex size-12 shrink-0 items-center justify-center rounded-md bg-ink font-serif text-[28px] leading-none font-semibold text-white sm:size-14 sm:text-[34px]">{n}</span>
           <div className="min-w-0">
             {kicker && <div className="text-[11.5px] font-semibold tracking-[0.12em] text-ink-3 uppercase">{kicker}</div>}
             <h2 id={`${id}-title`} className="font-serif text-[36px] leading-[1.02] font-bold tracking-tight text-ink sm:text-[50px]">

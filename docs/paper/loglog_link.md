@@ -2,10 +2,9 @@
 
 # Does the Softmax Fail for Chess? A Held-Out Test of Regan's Loglog-Linear Model of Human Move Choice
 
-**Dilip Nallamasa** · [affiliation]
+**Dilip Nallamasa** · Department of Computer Science and Engineering, University at Buffalo
 
-*Draft of 2026-12-24 for review by Prof. Kenneth W. Regan. Authorship, affiliation and acknowledgments are to be agreed
-with him before any submission.*
+*Draft of 2026-12-28 for review by Prof. Kenneth W. Regan. Authorship is to be agreed with him before any submission.*
 
 
 
@@ -244,7 +243,7 @@ by the results.
 
 ## Acknowledgments
 
-[To be agreed with Prof. Regan.]
+The author thanks Prof. Kenneth W. Regan, under whom this work was done, for weekly research meetings over two semesters.
 
 ## References
 

@@ -84,7 +84,7 @@ export function WholeGame({ checks, exampleOneGame }: { checks: ReganChecks; exa
                   aria-label={`Move ${dd.move_no}: ${sub ? "replaced by a controlled substitute" : dd.san}; ${hit ? "engine first choice" : "not the engine's first choice"}; projected ${pct(dd.p_t1, 0)}`}
                   className="relative flex aspect-square flex-col items-center justify-center outline-none focus-visible:ring-2 focus-visible:ring-ink"
                   style={{ background: dark ? "var(--board-dark)" : "var(--board-light)" }}>
-                  <span className={cn("num absolute top-0.5 left-1 text-[9.5px]", dark ? "text-paper/80" : "text-ink-3")}>{dd.move_no}</span>
+                  <span className={cn("num absolute top-0.5 left-1 text-[9.5px]", dark ? "text-white" : "text-ink-3")}>{dd.move_no}</span>
                   <span aria-hidden className={cn("size-[38%] rounded-full", hit ? "bg-ink" : "border-[1.5px] border-ink/35")} />
                   {sub && <span aria-hidden className="absolute inset-[3px] rounded-[2px] ring-[2.5px] ring-[var(--flag)]" />}
                 </button>

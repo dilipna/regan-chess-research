@@ -84,7 +84,7 @@ export function RouteMap() {
                 {s.items.map((it) => (
                   <li key={it.id} className="flex items-center gap-2.5 rounded-lg px-1 py-1">
                     {it.kind === "topic" ? (
-                      <span title={STATUS_TEXT[topicStatus(it.topic!)]} aria-label={STATUS_TEXT[topicStatus(it.topic!)]} className={cn("h-3.5 w-3.5 shrink-0 rounded-full border-2", STATUS_DOT[topicStatus(it.topic!)])} />
+                      <span role="img" title={STATUS_TEXT[topicStatus(it.topic!)]} aria-label={STATUS_TEXT[topicStatus(it.topic!)]} className={cn("h-3.5 w-3.5 shrink-0 rounded-full border-2", STATUS_DOT[topicStatus(it.topic!)])} />
                     ) : (
                       <button type="button" aria-pressed={!!route.done[it.id]} aria-label={`Mark ${it.label} as ${route.done[it.id] ? "not done" : "done"}`}
                         onClick={() => writeRoute(toggle(readRoute(), it.id, Date.now()))}

@@ -128,7 +128,7 @@ export function RagLab() {
             <span className="num font-mono text-[13px] text-ink">{h.score.toFixed(2)}</span>
             <span>
               <span className="text-[13.5px] font-medium text-ink">{h.doc.title}</span>
-              <span className="ml-2 text-[11.5px] text-ink-4">{h.doc.id} · tenant {h.doc.tenant} · {h.doc.source}</span>
+              <span className="ml-2 text-[11.5px] text-ink-3">{h.doc.id} · tenant {h.doc.tenant} · {h.doc.source}</span>
               <span className="mt-1 block font-mono text-[12px] text-ink-3">{h.doc.text}</span>
             </span>
           </li>

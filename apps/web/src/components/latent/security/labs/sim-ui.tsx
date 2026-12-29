@@ -55,7 +55,7 @@ export function ContextWindow({ segs }: { segs: Seg[] }) {
         <li key={i} className={cn("rounded-xl border px-3 py-2", s.trust === "untrusted" ? "border-[color-mix(in_oklab,var(--bad)_40%,transparent)] bg-[var(--bad-soft)]" : "border-rule bg-paper")}>
           <div className="flex flex-wrap items-center gap-2 text-[11.5px]">
             <span className="font-medium text-ink-2">{s.label}</span>
-            <span className={cn("rounded-full px-2 py-px font-medium", s.trust === "untrusted" ? "bg-[color-mix(in_oklab,var(--bad)_25%,transparent)] text-[var(--bad-ink)]" : "bg-paper-3 text-ink-3")}>{s.trust}</span>
+            <span className={cn("rounded-full px-2 py-px font-medium", s.trust === "untrusted" ? "bg-[var(--bad-soft)] text-[var(--bad-ink)]" : "bg-paper-3 text-ink-3")}>{s.trust}</span>
           </div>
           <p className="mt-1 font-mono text-[12px] leading-relaxed break-words whitespace-pre-wrap text-ink-2">{s.text}</p>
         </li>

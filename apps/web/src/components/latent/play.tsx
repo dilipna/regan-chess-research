@@ -67,7 +67,7 @@ function Game({ data, versions }: { data: Recall; versions?: RecallVersions }) {
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="rounded-2xl bg-ink p-4 text-paper"><div className="text-[13px] opacity-75">You</div><div className="num font-serif text-[40px]">{you}<span className="text-[20px] opacity-60"> / {answers.length}</span></div></div>
-        <div className="rounded-2xl bg-[var(--role-resid)] p-4 text-[var(--on-role)]"><div className="text-[13px] opacity-80">Qwen3-8B-Base (recorded)</div><div className="num font-serif text-[40px]">{qwen}<span className="text-[20px] opacity-70"> / {answers.length}</span></div></div>
+        <div className="rounded-2xl bg-[var(--role-resid)] p-4 text-[var(--on-role)]"><div className="text-[13px]">Qwen3-8B-Base (recorded)</div><div className="num font-serif text-[40px]">{qwen}<span className="text-[20px]"> / {answers.length}</span></div></div>
         <div className="rounded-2xl border border-rule bg-paper p-4 text-[13.5px] text-ink-2">Round {Math.min(i + 1, rounds.length)} of {rounds.length}. Both of you see the true text so far (teacher forcing). Qwen&apos;s answers were recorded in advance; nothing runs live. <Prov kind="recorded" /></div>
       </div>
       {!done && round && pos && (

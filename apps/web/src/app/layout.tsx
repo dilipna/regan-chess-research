@@ -5,10 +5,10 @@ import { Footer } from "@/components/site/footer";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-// Academic typography: a book serif for headings, IBM Plex for text and figures.
+// Source Serif for headings and article prose, as in a paper; IBM Plex for controls, figures and code.
 const body = IBM_Plex_Sans({ variable: "--font-body", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const mono = IBM_Plex_Mono({ variable: "--font-figures", subsets: ["latin"], weight: ["400", "500", "600"] });
-const display = Source_Serif_4({ variable: "--font-display", subsets: ["latin"], weight: ["400", "600", "700"], style: ["normal", "italic"] });
+const serif = Source_Serif_4({ variable: "--font-display", subsets: ["latin"], style: ["normal", "italic"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://chessassistlens.vercel.app"),
@@ -27,13 +27,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0a",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${body.variable} ${mono.variable} ${display.variable} h-full antialiased`}>
+    <html lang="en" className={`${body.variable} ${mono.variable} ${serif.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <TooltipProvider delayDuration={150}>
           <Nav />

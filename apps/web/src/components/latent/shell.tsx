@@ -89,7 +89,7 @@ export function PendingCard({ title, artifact, children }: { title: string; arti
       {artifact.how_to_run.length > 0 && (
         <details className="mt-3">
           <summary className="cursor-pointer text-[12.5px] text-ink-3 hover:text-ink">Commands that produce this result</summary>
-          <pre className="scroll-x mt-2 rounded border border-rule bg-paper p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-ink-2">{artifact.how_to_run.join("\n")}</pre>
+          <pre tabIndex={0} role="region" aria-label="How to run it" className="scroll-x mt-2 rounded border border-rule bg-paper p-3 font-mono text-[11.5px] leading-relaxed whitespace-pre text-ink-2">{artifact.how_to_run.join("\n")}</pre>
         </details>
       )}
     </div>

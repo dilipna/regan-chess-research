@@ -1,30 +1,30 @@
 /*
  * LatentLens pages share the site theme (globals.css). Here: the four role colours used by the transformer
- * diagrams, each always shown with a text label and chosen for separation and contrast on a near-black card:
+ * diagrams, each always shown with a text label and chosen for separation and contrast on a white card:
  *   --role-resid  blue     residual stream and vectors
  *   --role-norm   teal     normalization
  *   --role-attn   violet   attention
  *   --role-mlp    amber    MLP
- * The -ink variants are lighter tints for text; -soft are low-alpha fills for surfaces.
+ * The -ink variants are darker shades for text; -soft are low-alpha fills for surfaces.
  */
 body:has([data-latent-theme]) {
-  --role-resid: #6ea8ff;
-  --role-norm: #4fd1c5;
-  --role-attn: #b49cff;
-  --role-mlp: #ffb86b;
-  --role-resid-ink: #a9c9ff;
-  --role-norm-ink: #8fe3da;
-  --role-attn-ink: #d3c6ff;
-  --role-mlp-ink: #ffd3a3;
+  --role-resid: #2563eb;
+  --role-norm: #0f766e;
+  --role-attn: #7c3aed;
+  --role-mlp: #c2410c;
+  --role-resid-ink: #1d4ed8;
+  --role-norm-ink: #115e59;
+  --role-attn-ink: #6d28d9;
+  --role-mlp-ink: #9a3412;
   --role-resid-soft: color-mix(in oklab, var(--role-resid) 12%, var(--paper));
   --role-norm-soft: color-mix(in oklab, var(--role-norm) 11%, var(--paper));
   --role-attn-soft: color-mix(in oklab, var(--role-attn) 13%, var(--paper));
   --role-mlp-soft: color-mix(in oklab, var(--role-mlp) 11%, var(--paper));
   /* text placed on a solid role-coloured fill */
-  --on-role: #0a0a0a;
+  --on-role: #ffffff;
   /* wrong answers and failures */
-  --bad: #ff7b72;
-  --bad-ink: #ffa8a1;
+  --bad: #dc2626;
+  --bad-ink: #b91c1c;
   --bad-soft: color-mix(in oklab, var(--bad) 13%, var(--paper));
 
   --viz-1: var(--role-resid);
@@ -84,7 +84,7 @@ body:has([data-latent-theme]) {
 /* faint star-field grid behind the atlas canvas */
 [data-latent-theme] .atlas-field {
   background:
-    radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.06) 1px, transparent 0) 0 0 / 22px 22px,
+    radial-gradient(circle at 1px 1px, rgba(22, 24, 29, 0.08) 1px, transparent 0) 0 0 / 22px 22px,
     var(--paper);
 }
 

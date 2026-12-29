@@ -82,7 +82,7 @@ export function LensLastPosition({ trace }: { trace: TokenTrace }) {
         Each row applies Qwen&apos;s own final RMSNorm and LM head to the residual stream after a block. This is a diagnostic, not &quot;Qwen&apos;s prediction at layer k&quot;:
         the final norm and LM head were trained to read only the last residual. The model&apos;s actual prediction is the last row.
       </p>
-      <div className="scroll-x max-h-[360px] overflow-y-auto rounded border border-rule">
+      <div tabIndex={0} role="region" aria-label="Diagnostic projection by depth" className="scroll-x max-h-[360px] overflow-y-auto rounded border border-rule">
         <table className="table-lab">
           <thead><tr><th>depth</th><th>top projected tokens (diagnostic probability)</th><th className="r">rank of final choice &quot;{showTok(finalTop.text)}&quot;</th></tr></thead>
           <tbody>{rows.map((r) => (

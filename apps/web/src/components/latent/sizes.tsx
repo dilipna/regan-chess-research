@@ -9,9 +9,9 @@ export interface MemorySizes {
   models: { model: string; blocks: number; famous: Tier; deep: Tier; original: Tier; famous_by_depth: number[] }[];
 }
 
-// Dark-surface steps checked for contrast and colour-blind separation: one blue ramp for growing size, orange for the
+// Light-surface steps: one blue ramp, light to dark, for growing size, orange for the
 // size that breaks the trend; in the first chart, blue and orange passages against a dashed grey control.
-const SIZE_COLORS = ["#256abf", "#3987e5", "#86b6ef", "#d95926"];
+const SIZE_COLORS = ["#5b93e0", "#2a66c4", "#163a7d", "#c2410c"];
 const pct = (v: number, d = 1) => `${(100 * v).toFixed(d)}%`;
 const short = (model: string) => model.replace("Qwen3-", "");
 
