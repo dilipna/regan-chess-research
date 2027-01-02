@@ -51,6 +51,7 @@ export function Limitations() {
       <li>The statistical model is my own reconstruction from Prof. Regan&apos;s public material. It is not his production analyzer.</li>
       <li>The engine moves in the detection tests were inserted on purpose. No real player is accused of anything.</li>
       <li>The move-prediction and thinking-time results come from online games, mostly 10-minute rapid, and may not carry over to tournament play.</li>
+      <li>The repeated-check result uses public writing, not student essays, and small open detectors, not commercial ones.</li>
       <li>The paper drafts have not been peer reviewed.</li>
     </ul>
   );

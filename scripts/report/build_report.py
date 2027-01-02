@@ -119,6 +119,13 @@ def values() -> dict[str, str]:
     V["home_share"] = pct(home["thinking"]["share_explained"], 0)
     V["home_think_n"] = f"{home['thinking']['positions']:,}"
 
+    pe = home["people"]
+    for key in ("ten", "twenty", "share"):
+        V[f"pe_{key}"] = "–".join(pct(x, 0 if key == "share" else 1) for x in pe[key])
+    V["pe_before"], V["pe_after"] = pct(pe["caught_before"], 0), pct(pe["caught_after"], 0)
+    V["pe_writers"] = f"{pe['writers']:,}"
+    V["pe_cells"], V["pe_above"], V["pe_predicted"] = str(pe["cells"]), str(pe["cells_above"]), str(pe["cells_predicted"])
+
     # ---- position-only control: the same positions with the engine lines removed from Qwen's prompt (experiments/42)
     po = load(ART / "position_only_control.json")
     V["po_games"], V["po_n"] = str(po["sample"]["games"]), f"{po['sample']['positions']:,}"

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honestflag"
+version = "0.1.0"
+description = "How often does your detector accuse an honest person once you check them more than once?"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = ["numpy>=1.24", "scipy>=1.10"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+honestflag = "honestflag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

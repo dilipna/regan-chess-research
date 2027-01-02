@@ -12,6 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ART = ROOT / "data" / "artifacts"
 MEM = ROOT / "results" / "latentlens" / "memorization" / "summary.json"
+PEOPLE = ROOT / "false_accusations" / "studies" / "writers" / "results" / "results.json"
 OUT = ROOT / "apps" / "web" / "public" / "data" / "home.json"
 SIZES = OUT.with_name("memory_sizes.json")
 DEPTH_STEPS = 20  # the depth curves are read every 5% of a model's blocks
@@ -19,6 +20,29 @@ DEPTH_STEPS = 20  # the depth curves are read every 5% of a model's blocks
 
 def load(p: Path) -> dict:
     return json.loads(p.read_text(encoding="utf-8"))
+
+
+def people() -> dict:
+    """Honest writers flagged once ten of their texts are checked (ranges over four detectors, bar at 1% of single texts)."""
+    res = load(PEOPLE)
+    assert res["made up"] is False and res["decisions"]["1"] == "general"
+
+    def span(cells: list, rule: str, k: str = "10") -> list[float]:
+        v = [c["rates"][k]["0.01"][rule]["value"] for c in cells if k in c["rates"]]
+        return [min(v), max(v)]
+
+    cells, caught = res["cells"], res["other"]["desklib"]["power"]["hat gpt-5.4, 100% AI"]
+    shares = [c["writer share"]["value"] for c in cells]
+    return {
+        "writers": 3000, "detectors": len(res["other"]), "cells": len(cells),       # writers: the plan's three main sources
+        "cells_above": res["decisions"]["cells that reject"], "cells_predicted": res["decisions"]["2"]["inside"],
+        "sources": [{"label": label, "single": span(rows, "single text"), "ten": span(rows, "combined"),
+                     "corrected": span(rows, "corrected by writers")}
+                    for key, label in (("abstracts", "Paper abstracts"), ("answers", "Online answers"), ("blogs", "Blog posts"))
+                    for rows in [[c for c in cells if c["source"] == key]]],
+        "ten": span(cells, "combined"), "twenty": span(cells, "combined", "20"), "share": [min(shares), max(shares)],
+        "caught_before": caught["combined, own bar"]["value"], "caught_after": caught["corrected by writers, own bar"]["value"],
+    }
 
 
 def build() -> dict:
@@ -69,6 +93,7 @@ def build() -> dict:
         },
         "memory": [{"model": m["model_id"].split("/")[-1].replace("-Base", ""), "famous": m["tiers"]["famous"]["top1_recall_mean"],
                     "new": m["tiers"]["original"]["top1_recall_mean"]} for m in mem["models"]],
+        "people": people(),
     }
 
 

@@ -45,6 +45,10 @@ describe("home page", () => {
     expect(html).not.toMatch(/pending|not yet run/i);
     expect(html).not.toContain("The chess model was");
   });
+  it("shows the repeated-check result with its price and its limits", async () => {
+    const html = renderToString(await Home()).replace(/<!-- -->/g, "");
+    for (const s of ["8.3%–8.9%", "6.9%–8.0%", "5.2%–6.1%", "11%", "23%", "12 of 12", "85%", "49%", "not student essays"]) expect(html).toContain(s);
+  });
   it("is a research record: says under whom, what it does not claim, and links only files that exist", async () => {
     const html = renderToString(await Home()).replace(/<!-- -->/g, "");
     expect(html).toContain(RESEARCH.professor);

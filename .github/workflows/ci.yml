@@ -23,6 +23,23 @@ jobs:
       - name: Test
         run: python -m pytest tests -q -p no:cacheprovider
 
+  false-accusations:
+    name: False-accusation study and tool
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        check: ["-m pytest -q tests", "-m pytest -q studies/confirm", "-m pytest -q studies/writers/test_measure.py", "studies/crosscheck.py"]
+    defaults:
+      run:
+        working-directory: false_accusations
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ".[test]"
+      - run: python ${{ matrix.check }}
+
   web:
     name: Web (tests, types, lint, build)
     runs-on: ubuntu-latest

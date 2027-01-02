@@ -29,13 +29,20 @@ interface HomeData {
   thinking: { positions: number; share_explained: number; bins: Bin[] };
   text: { human_docs: number; machine_docs: number; ours: Detector; fast_detectgpt: Detector };
   memory: { model: string; famous: number; new: number }[];
+  people: {
+    writers: number; detectors: number; cells: number; cells_above: number; cells_predicted: number;
+    sources: { label: string; single: Span; ten: Span; corrected: Span }[];
+    ten: Span; twenty: Span; share: Span; caught_before: number; caught_after: number;
+  };
 }
+type Span = [number, number];
 interface Detector { where: string; fpr: number; tpr: number }
 
-// Home: a research page. Title, the main figure, abstract, a demo, five results, how it was built, papers, limits, citation.
+// Home: a research page. Title, the main figure, abstract, a demo, six results, how it was built, papers, limits, citation.
 // Every number comes from home.json and spot_the_human.json, which experiments/40 and 41 write from the result files.
 
 const pct = (x: number, d = 0) => `${(Math.round(100 * x * 10 ** d + 1e-6) / 10 ** d).toFixed(d)}%`;
+const span = ([lo, hi]: Span, d = 0) => (pct(lo, d) === pct(hi, d) ? pct(lo, d) : `${pct(lo, d)}–${pct(hi, d)}`);
 const count = (x: number) => x.toLocaleString("en-US");
 
 const CONTENTS: [string, string][] = [
@@ -91,7 +98,7 @@ function Table({ head, rows, ours }: { head: string[]; rows: React.ReactNode[][]
 export default async function Home() {
   const d = await preload([HOME, SPOT]);
   const h = d[HOME] as HomeData, spot = d[SPOT] as SpotData;
-  const { detection, prediction, control, text, thinking, memory } = h;
+  const { detection, prediction, control, text, thinking, memory, people } = h;
   const [engineOnly, withHuman] = detection.bars;
   const quick = thinking.bins[0], long = thinking.bins.find((b) => b.label.startsWith("30"))!;
   const famous = (m: string) => pct(memory.find((x) => x.model === m)!.famous);
@@ -128,7 +135,8 @@ export default async function Home() {
               writing, and answering it takes a model of what a person would have done. I build such models on top of Prof. Kenneth Regan&apos;s published
               statistics of chess decisions. In chess, adding a model of human play raises engine-assistance detection from {engineOnly.auc.toFixed(3)} to{" "}
               {withHuman.auc.toFixed(3)} ROC-AUC. Carried over to text, the same test wrongly flags at most {pct(text.ours.fpr, 1)} of human writing on unseen kinds of text,
-              where a recalibrated Fast-DetectGPT reaches {pct(text.fast_detectgpt.fpr, 1)}, though it catches less AI text. I also find that a general language
+              where a recalibrated Fast-DetectGPT reaches {pct(text.fast_detectgpt.fpr, 1)}, though it catches less AI text. Set to flag 1% of
+              single honest texts, four open AI-text detectors flag {span(people.ten)} of honest writers once ten of their texts are checked. I also find that a general language
               model is a weak model of how people play, that long thinks go with worse moves, and that the largest model I tested recites less than smaller ones.
             </p>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-y border-rule py-4 sm:grid-cols-4">
@@ -222,6 +230,22 @@ export default async function Home() {
                 Recall of famous books climbs from {famous("Qwen3-0.6B")} at 0.6 billion parameters to {famous("Qwen3-4B")} at 4 billion, then falls to{" "}
                 {famous("Qwen3-8B")} at 8 billion. The drop held in a second, independent implementation and after checking the model files against the official
                 release.
+              </Result>
+
+              <Result n={6} title="The more an honest writer is checked, the more likely a false accusation"
+                figure={
+                  <Figure label="Table 3" caption={<>Honest writers wrongly flagged when the bar is set to flag 1% of single honest texts. Ranges over {people.detectors}{" "}
+                    open detectors (Fast-DetectGPT, Binoculars, Desklib, RADAR); {count(people.writers)} writers, all texts from before ChatGPT. Corrected: the bar is set on other
+                    honest people instead of single texts. Plan and analysis were fixed before these texts were scored.</>}>
+                    <Table head={["Kind of writing", "1 text", "10 texts", "10 texts, corrected"]} ours={-1}
+                      rows={people.sources.map((s) => [s.label, span(s.single), span(s.ten, 1), span(s.corrected)])} />
+                  </Figure>
+                }
+                links={<><a className="link" href={`${BLOB}/false_accusations/README.md`}>Study and audit tool</a><a className="link" href={`${BLOB}/false_accusations/studies/writers/PLAN.md`}>Plan</a></>}>
+                Some people always write a little like a machine, so more of their texts do not clear them. Between {pct(people.share[0])} and{" "}
+                {pct(people.share[1])} of a detector&apos;s score came from who wrote the text, and that share predicted the false-alarm rate in {people.cells_predicted} of{" "}
+                {people.cells} tests. The correction has a price: with every text rewritten by GPT-5.4, the best detector caught {pct(people.caught_before)} of simulated
+                cheaters before it and {pct(people.caught_after)} after. The detector in result 3 has not been put through this check.
               </Result>
             </div>
           </Section>
