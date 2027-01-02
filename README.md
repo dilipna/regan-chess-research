@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/dilipna/regan-chess-research/actions/workflows/ci.yml/badge.svg)](https://github.com/dilipna/regan-chess-research/actions/workflows/ci.yml)
 
+> **Newest project: [honestflag](https://github.com/dilipna/honestflag).** When does a cheating detector accuse an honest
+> person, and how do you stop it? Measured on real chess players and real writers, with a tool to audit any detector.
+
 **[Play the game](https://chessassistlens.vercel.app)** ·
 [Technical report (PDF)](docs/TECHNICAL_REPORT.pdf) ·
 Paper drafts: [AI-text detection](docs/paper/textdet.pdf), [thinking time](docs/paper/thinking_time.pdf),

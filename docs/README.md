@@ -34,15 +34,5 @@
 | [extraction-checkpoints.md](extraction-checkpoints.md) | How the checkpoints work |
 | [DEPLOY.md](DEPLOY.md) | Deploying the website |
 
-LLM-internals results are in [`results/latentlens/`](../results/latentlens), with background in
-[QWEN3_FROM_ZERO_TO_INTERNALS.md](QWEN3_FROM_ZERO_TO_INTERNALS.md).
-
-## Learning material served by the site
-
-The LLM and AI-security study guides (`LLM_END_TO_END_MASTERY.md`, `LLM_CONFUSION_PAIRS.md`, `AI_SECURITY_*`,
-`AI_RED_TEAM_CHECKLIST.md`, `DAILY_LLM_REVIEW.md`, `CAREER_AI_SECURITY_MAP.md`) are rendered on the site's learning pages.
-[`docs-sync.test.ts`](../apps/web/tests/docs-sync.test.ts) checks they match the site's copies, so they stay in this folder.
-
-## Working notes
-
-[notes/](notes) holds dated plans, demo scripts and study notes. They describe the project as it was on their date.
+LLM-internals results are in [`results/latentlens/`](../results/latentlens). Running them on a university GPU machine:
+[notes/LATENTLENS_CSE_RUNBOOK.md](notes/LATENTLENS_CSE_RUNBOOK.md).
